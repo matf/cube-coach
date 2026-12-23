@@ -134,3 +134,5 @@ footer { font-size:13px; color:var(--soft); text-align:center; margin-top:8px } 
 .shot { position:relative; background:#10243a; border-radius:14px; overflow:hidden; max-width:560px; touch-action:none }
 .shot video { display:block; width:100% } .shot canvas { display:block; width:100% } .shot video:not([hidden]) + canvas { position:absolute; inset:0; height:100% }
 .shot.pair { max-width:none; display:block } .file { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none }
+.pal { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-weight:600 } .pal .sw { width:44px; height:44px; border-radius:50%; border:3px solid var(--ink); cursor:pointer; padding:0; box-shadow:0 3px 0 #10243a33 }
+.sw-W { background:#f8f7f2 } .sw-Y { background:#f6d21c } .sw-G { background:#1fa85a } .sw-B { background:#2360d8 } .sw-R { background:#d93036 } .sw-O { background:#f5821f }

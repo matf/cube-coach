@@ -49,11 +49,18 @@
   const hue = l => (Math.atan2(l[2], l[1]) * 180 / Math.PI + 400) % 360;   // Rot liegt nahe 0 Grad und soll nicht hinter Blau einsortiert werden
   // Zwei Fotos mit je 27 Farbproben -> Buchstaben im Format von Cube.scanToStickersAuto. Jede Farbe kommt genau neunmal vor.
   function classify(rgbA, rgbB) { const all = rgbA.concat(rgbB).map(lab), mid = [4, 13, 22, 31, 40, 49], names = nameCentres(mid.map(i => all[i])), others = all.map((l, i) => i).filter(i => !mid.includes(i));
-    let proto = mid.map(i => all[i]), pick = null;
-    for (let round = 0; round < 3; round++) { const cost = others.map(i => { const row = []; for (let k = 0; k < 6; k++) { const d = dist(all[i], proto[k]); for (let n = 0; n < 8; n++) row.push(d * d); } return row; });
-      pick = assign(cost).map(j => Math.floor(j / 8));
-      proto = mid.map((m, k) => { const s = all[m].map(v => v * 3); let n = 3; others.forEach((i, x) => { if (pick[x] === k) { for (let c = 0; c < 3; c++) s[c] += all[i][c]; n++; } }); return s.map(v => v / n); }); }
-    const letters = new Array(54); mid.forEach((m, k) => { letters[m] = names[k]; }); others.forEach((i, x) => { letters[i] = names[pick[x]]; }); return letters; }
+    let proto = mid.map(i => [all[i]]), pick = null; const near = (l, k) => Math.min(...proto[k].map(q => dist(l, q)));
+    // Runde 1 misst gegen die sechs Mitten. Danach zählt jedes schon zugeordnete Feld als weiteres Muster seiner Farbe: So findet ein dunkles Rot zum dunklen Rot der Nachbarseite.
+    for (let round = 0; round < 3; round++) { const cost = others.map(i => { const row = []; for (let k = 0; k < 6; k++) { const d = near(all[i], k); for (let n = 0; n < 8; n++) row.push(d * d); } return row; });
+      pick = assign(cost).map(j => Math.floor(j / 8)); proto = mid.map((m, k) => [all[m]].concat(others.filter((i, x) => pick[x] === k && near(all[i], k) < 14).map(i => all[i]))); }
+    const letters = new Array(54), cost = all.map(l => { const o = {}; names.forEach((n, k) => { o[n] = Math.pow(near(l, k), 2); }); return o; });
+    mid.forEach((m, k) => { letters[m] = names[k]; }); others.forEach((i, x) => { letters[i] = names[pick[x]]; }); return { letters, cost, fixed: mid }; }
+  // Ergibt die Zuordnung keinen möglichen Würfel, wird ein Paar unsicherer Felder vertauscht, bis einer entsteht. Mehr als ein Tausch wäre geraten und bleibt dem Menschen überlassen. Liefert die neuen Buchstaben und die geänderten Felder, oder null.
+  function repair(res, valid) { if (valid(res.letters)) return { letters: res.letters, changed: [] }; const L = res.letters, C = res.cost, free = L.map((l, i) => i).filter(i => !res.fixed.includes(i)), swaps = [];
+    for (let a = 0; a < free.length; a++) for (let b = a + 1; b < free.length; b++) { const i = free[a], j = free[b]; if (L[i] !== L[j]) swaps.push([C[i][L[j]] + C[j][L[i]] - C[i][L[i]] - C[j][L[j]], i, j]); }
+    swaps.sort((x, y) => x[0] - y[0]); const tryIt = list => { const t = L.slice(); for (const [, i, j] of list) { const v = t[i]; t[i] = t[j]; t[j] = v; } return valid(t) ? { letters: t, changed: list.flatMap(s => [s[1], s[2]]) } : null; };
+    for (const sw of swaps.slice(0, 500)) { const r = tryIt([sw]); if (r) return r; }
+    return null; }
   function toScan(letters) { const face = (o) => [0, 1, 2].map(r => letters.slice(o + r * 3, o + r * 3 + 3)), ph = o => ({ top: face(o), left: face(o + 9), right: face(o + 18) }); return { photo1: ph(0), photo2: ph(27) }; }
-  root.Scan = { KEYS, defaultHandles, points, sampleAll, classify, toScan, lab, warp };
+  root.Scan = { KEYS, defaultHandles, points, sampleAll, classify, repair, toScan, lab, warp };
 })(typeof window !== 'undefined' ? window : globalThis);
