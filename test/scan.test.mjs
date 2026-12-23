@@ -27,7 +27,9 @@ test('60 Würfel in beliebiger Haltung werden aus verrauschten Farbproben richti
 test('Messpunkte liegen in den drei Seiten', () => {
   const h = Scan.defaultHandles(1), pts = Scan.points(h);
   assert.equal(pts.length, 27);
-  assert.ok(pts.slice(0, 9).every(p => p[1] < .5), 'obere Seite liegt über der Mitte');
-  assert.ok(pts.slice(9, 18).every(p => p[0] < .5) && pts.slice(18).every(p => p[0] > .5), 'linke Seite links, rechte Seite rechts');
+  assert.ok(pts.slice(0, 9).every(p => p[1] < h.c[1]), 'obere Seite liegt über dem mittleren Punkt');
+  assert.ok(pts.slice(9, 18).every(p => p[0] < h.c[0]) && pts.slice(18).every(p => p[0] > h.c[0]), 'linke Seite links, rechte Seite rechts');
+  assert.ok(h.tr[0] - h.tl[0] > h.br[0] - h.bl[0], 'von oben gesehen ist die obere Seite breiter als der Boden');
+  for (const k of Scan.KEYS) assert.ok(h[k].every(v => v > .05 && v < .95), 'Punkt ' + k + ' liegt im Bild');
   const f = Scan.warp([[0, 0], [2, 0], [0, 2], [2, 2]]); assert.deepEqual(f(.5, .5), [1, 1]);
 });

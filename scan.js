@@ -3,8 +3,13 @@
   'use strict';
   // Sieben Punkte beschreiben den Würfel über Eck: Mitte (wo sich drei Seiten treffen), oben, oben rechts, unten rechts, unten, unten links, oben links.
   const KEYS = ['c', 't', 'tr', 'br', 'b', 'bl', 'tl'];
-  function defaultHandles(aspect) { const R = .36, w = Math.min(1, 1 / aspect), h = Math.min(1, aspect), dx = R * Math.cos(Math.PI / 6) * w, dy = R * h;
-    return { c: [.5, .5], t: [.5, .5 - dy], tr: [.5 + dx, .5 - dy / 2], br: [.5 + dx, .5 + dy / 2], b: [.5, .5 + dy], bl: [.5 - dx, .5 + dy / 2], tl: [.5 - dx, .5 - dy / 2] }; }
+  // Startlage der Punkte: ein Würfel, wie ihn ein Handy von schräg oben sieht. Die obere Seite ist gross, nach unten laufen die Kanten zusammen.
+  function defaultHandles(aspect) { const yaw = -Math.PI / 4, pitch = 44 * Math.PI / 180, D = 9, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const pr = ([x, y, z]) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = D / (D - z2 * 1.5); return [x1 * 1.5 * k, -y2 * 1.5 * k]; };
+    const raw = { c: pr([1, 1, 1]), t: pr([-1, 1, -1]), tr: pr([1, 1, -1]), br: pr([1, -1, -1]), b: pr([1, -1, 1]), bl: pr([-1, -1, 1]), tl: pr([-1, 1, 1]) };
+    const xs = KEYS.map(k => raw[k][0]), ys = KEYS.map(k => raw[k][1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const size = .64 / Math.max(x1 - x0, y1 - y0), w = Math.min(1, 1 / aspect), h = Math.min(1, aspect), out = {};
+    for (const k of KEYS) out[k] = [.5 + (raw[k][0] - (x0 + x1) / 2) * size * w, .5 + (raw[k][1] - (y0 + y1) / 2) * size * h]; return out; }
   // Die vier Ecken jeder Seite in der Reihenfolge (0,0), (1,0), (0,1), (1,1) für Spalte/Zeile
   const QUADS = h => ({ top: [h.t, h.tr, h.tl, h.c], left: [h.tl, h.c, h.bl, h.b], right: [h.c, h.tr, h.b, h.br] });
   // Perspektivische Abbildung vom Einheitsquadrat auf ein Viereck
