@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Würfel-Coach</title>
+  <meta name="description" content="Den Zauberwürfel lösen lernen: drei Methoden, Schritt für Schritt, mit Übungsfragen und einem 3D-Würfel zum Mitdrehen.">
+  <meta name="theme-color" content="#9fd8f0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Würfel-Coach">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="brand" id="homeLink" aria-label="Zur Startauswahl"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span><span class="kick">Zauberwürfel lernen</span><span class="h1">Würfel-Coach</span></span></button>
+  <nav class="modes" aria-label="Modus"><button id="navLearn" aria-pressed="false">Lernen</button><button id="navCoach" aria-pressed="false">Üben</button></nav>
+</header>
+<section id="home" class="mode">
+  <h1 class="hometitle">Was möchtest du tun?</h1>
+  <div class="choice">
+    <button id="goLearn"><canvas id="homeLearn"></canvas><span><b>Lernen</b><span>Ich will eine Methode von Grund auf lernen: Schritt für Schritt, mit Übungen.</span></span></button>
+    <button id="goCoach"><canvas id="homeCoach"></canvas><span><b>Üben</b><span>Ich kenne die Schritte schon: Ein Zufallswürfel, Zug für Zug gelöst. Zum Mitdrehen.</span></span></button>
+  </div>
+</section>
+<section id="learn" class="mode">
+  <div id="lessonList">
+    <p class="lab">Methode</p>
+    <div class="methods gap-s" id="learnMethods"></div>
+    <p class="lab gap-m">Dein Lernweg</p>
+    <div class="path" id="path"></div>
+  </div>
+  <div id="lesson" class="card lesson" hidden>
+    <div class="ltop"><button class="btn small" id="lback">‹ Alle Lektionen</button><h2 id="lesTitle"></h2></div>
+    <div class="phases" id="phases"></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="lgrid">
+      <div class="view" id="lview"><canvas id="lcube"></canvas><span class="after" id="lafter" hidden>So sieht es danach aus</span><p class="now" id="lnow"></p></div>
+      <div class="lside">
+        <p class="kick" id="lkick"></p><h3 id="lhead"></h3><p id="ltext" class="ltext"></p>
+        <div class="lchips" id="lchips"></div>
+        <div id="lquiz"><div class="opts" id="lopts"></div><p class="msg" id="lfb" hidden></p></div>
+        <div id="lend" class="row" hidden><button class="btn main" id="toDemo">Am Beispielwürfel üben</button></div>
+        <div class="ctrl lctrl"><button class="btn" id="lprev">◀ Zurück</button><button class="btn main big" id="lnext">Weiter ▶</button></div>
+        <button class="link" id="lskip" hidden>Lösung zeigen</button>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="coach" class="mode">
+<button class="btn small" id="backLesson" hidden>‹ Zurück zur Lektion</button>
+<p class="lab" id="mlab">Methode</p>
+<div class="methods" id="method" role="group" aria-labelledby="mlab"></div>
+<p class="lab" id="slab">Welchen Schritt übst du?</p>
+<div class="steps" id="steps" role="group" aria-labelledby="slab"></div>
+<main>
+  <section class="card stage" aria-labelledby="h-loes">
+    <div class="top"><h2 id="h-loes"><span id="solTitle">Lösung</span></h2><button class="btn small" id="demo">Neuer Würfel</button></div>
+    <div class="view" id="view"><canvas id="cube"></canvas><span class="after" id="after" hidden>So sieht es danach aus</span><p class="now" id="now"></p></div>
+    <div class="ctrl">
+      <button class="btn" id="prev" aria-label="Einen Zug zurück">◀ Zurück</button>
+      <button class="btn main big" id="next">Weiter ▶</button>
+    </div>
+    <div class="ctrl2"><span class="muted" id="count"></span>
+      <label title="Sonst sind nur die Teile farbig, um die es im aktuellen Abschnitt geht. Der Rest ist grau."><input type="checkbox" id="allcol"> Graue Teile farbig zeigen</label></div>
+    <div class="segs" id="segs"></div>
+  </section>
+</main>
+</div>
+<footer>Alles läuft in deinem Browser. Der Fortschritt wird nur auf diesem Gerät gespeichert. <a href="https://github.com/matf/cube-coach">Quellcode</a></footer>
+</div>
+<script src="core.js"></script>
+<script src="lessons.js"></script>
+<script src="app.js"></script>
+<script src="learn.js"></script>
+</body>
+</html>

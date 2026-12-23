@@ -1,0 +1,44 @@
+# Würfel-Coach
+
+Learn to solve the Rubik's cube, step by step, on a 3D cube you can follow along with. A static
+page with no build step, no dependencies and no server. The interface is in German.
+
+**Open it:** https://matf.github.io/cube-coach/
+
+## What it does
+
+- **Lernen** (learn): three methods, each as a path of short lessons.
+  - *Anfängermethode*: seven steps, without any cube notation.
+  - *Schnellere Anfängermethode*: the same steps with fewer repetitions.
+  - *Beginner CFOP*: cross, intuitive F2L, 2-look OLL and 2-look PLL.
+- Every lesson has three parts: the idea, the cases as questions with two or three answers, and
+  practice on a random cube.
+- **Üben** (practice): pick a method and a step and get a random cube at that step, solved move
+  by move. The current move plays in a loop, with an arrow on the face that turns, until you tap
+  *Weiter*.
+
+Progress and the chosen method stay in your browser (`localStorage`). The page loads nothing from
+other sites; a content security policy forbids it.
+
+## Files
+
+| File | Content |
+| --- | --- |
+| `index.html`, `style.css` | Page and look |
+| `core.js` | Cube model and the solvers for the three methods (no DOM) |
+| `lessons.js` | The lessons as data: cube state, moves, question and answers per card |
+| `app.js` | Drawing the cube, the methods and the practice mode |
+| `learn.js` | Start screen, lesson list and lesson cards |
+| `fonts/` | Fira Sans and DM Mono (SIL Open Font License, see the licence files there) |
+| `test/` | Solver and lesson checks |
+
+## Develop
+
+No build: serve the folder (`python3 -m http.server`) and open it. Tests: `node --test`.
+
+The tests solve random cubes with every method and check every lesson card: the shown moves must
+really finish the step the card is about.
+
+## License
+
+MIT. The fonts in `fonts/` are under the SIL Open Font License 1.1.
