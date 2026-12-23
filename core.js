@@ -1,4 +1,4 @@
-// Würfel-Coach: Würfelmodell und Löser für die drei Methoden. Keine DOM-Zugriffe, damit die Logik separat testbar ist.
+// Würfel-Coach: Würfelmodell und Löser für die vier Methoden. Keine DOM-Zugriffe, damit die Logik separat testbar ist.
 (function (root) {
   'use strict';
   const rq = (v, a, q) => { let x = v[0], y = v[1], z = v[2]; q = ((q % 4) + 4) % 4;
@@ -366,12 +366,45 @@
     const sg = mk('Kreuz in ' + moves.length + ' Zügen', cs.filter(c => kind(c.h) === 2 && sticker(c, D)).map(c => c.id)), before = clone(cs); add(sg, cs, null, moves);
     sg.facts = 'Das ' + cn(D).toLowerCase() + 'e Kreuz wird direkt unten gebaut, ohne Gänseblümchen. Achte auf die Reihenfolge der Seitenfarben, am Schluss passt jede Kante zu ihrer Mitte.'; sg.trace = trace(before, moves, sg.pieces, cn.colors); return { segments: [sg] }; }
   const STEPS = { daisy: stDaisy, cross2: stCross2, crossfast: stCrossFast, corners: stCorners, middle: stMiddle, ycross: stYCross, edges: stEdges, place: stPlace, twist: stTwist };
-  function solveMethod(cs0, method, step, colors) { if (method === 'cfop') return solveStep(cs0, step, colors);
+  // ---------- CFOP: die ganze PLL in einem Blick ----------
+  // Name, Algorithmus, woran man den Fall in dieser Haltung erkennt
+  const PLL = [
+    ['Ua-Perm', "R U' R U R U R U' R' U' R2", 'Hinten ist ein fertiger Balken, die Ecken stimmen. Die vordere Kante gehört nach rechts.'],
+    ['Ub-Perm', "R2 U R U R' U' R' U' R' U R'", 'Hinten ist ein fertiger Balken, die Ecken stimmen. Die vordere Kante gehört nach links.'],
+    ['H-Perm', "M2 U' M2 U2 M2 U' M2", 'Auf allen vier Seiten Scheinwerfer. Jede Kante gehört auf die gegenüberliegende Seite.'],
+    ['Z-Perm', "M' U' M2 U' M2 U' M' U2 M2 U", 'Auf allen vier Seiten Scheinwerfer. Die Kanten vorn und rechts gehören vertauscht, ebenso hinten und links.'],
+    ['Aa-Perm', "x R' U R' D2 R U' R' D2 R2 x'", 'Alle Kanten stimmen. Scheinwerfer hinten, vorn links ein Winkel aus zwei Zweierblöcken.'],
+    ['Ab-Perm', "x R2 D2 R U R' D2 R U' R x'", 'Alle Kanten stimmen. Scheinwerfer rechts, vorn links ein Winkel aus zwei Zweierblöcken.'],
+    ['E-Perm', "x' R U' R' D R U R' D' R U R' D R U' R' D' x", 'Alle Kanten stimmen, aber keine Seite hat Scheinwerfer oder einen Zweierblock.'],
+    ['T-Perm', "R U R' U' R' F R2 U' R' U' R U R' F'", 'Scheinwerfer links. Vorn und hinten je ein Zweierblock, der an die linke Seite stösst.'],
+    ['Ja-Perm', "L' U' L F L' U' L U L F' L2 U L", 'Rechts ein fertiger Balken. Vorn liegt der Zweierblock links.'],
+    ['Jb-Perm', "R U R' F' R U R' U' R' F R2 U' R'", 'Links ein fertiger Balken. Vorn liegt der Zweierblock rechts.'],
+    ['F-Perm', "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", 'Links ein fertiger Balken. Auf den anderen drei Seiten passt nichts zusammen.'],
+    ['Ra-Perm', "R U' R' U' R U R D R' U' R D' R' U2 R'", 'Scheinwerfer links. Genau ein Zweierblock: vorn links, direkt neben den Scheinwerfern.'],
+    ['Rb-Perm', "R' U2 R U2 R' F R U R' U' R' F' R2", 'Scheinwerfer vorn. Genau ein Zweierblock: links vorn, direkt neben den Scheinwerfern.'],
+    ['Y-Perm', "F R U' R' U' R U R' F' R U R' U' R' F R F'", 'Keine Scheinwerfer. Zwei Zweierblöcke: vorn links und rechts hinten.'],
+    ['V-Perm', "R' U R U' R' f' U' R U2 R' U' R U' R' f R", 'Keine Scheinwerfer. Zwei Zweierblöcke bilden vorn links einen Winkel.'],
+    ['Na-Perm', "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", 'Keine Scheinwerfer. Jede Seite hat einen Zweierblock, immer rechts.'],
+    ['Nb-Perm', "R' U R U' R' F' U' F R U R' F R' F' R U' R", 'Keine Scheinwerfer. Jede Seite hat einen Zweierblock, immer links.'],
+    ['Ga-Perm', "R2 U R' U R' U' R U' R2 D U' R' U R D'", 'Scheinwerfer links, ein Zweierblock vorn rechts.'],
+    ['Gb-Perm', "R' U' R U D' R2 U R' U R U' R U' R2 D", 'Scheinwerfer links, ein Zweierblock rechts hinten.'],
+    ['Gc-Perm', "R2 U' R U' R U R' U R2 D' U R U' R' D", 'Scheinwerfer links, ein Zweierblock hinten rechts.'],
+    ['Gd-Perm', "R U R' U' D R2 U' R U' R' U R' U R2 D'", 'Scheinwerfer links, ein Zweierblock rechts vorn.']];
+  function stPllFull(cs, cn) { const U = Ul(cs), out = [], top = topPieces(cs).map(c => c.id);
+    if (!f2lOk(cs)) return { error: 'Die ersten zwei Ebenen sind noch nicht fertig. Wähle zuerst den Schritt F2L.' };
+    if (!(oriented(cs, 2) && oriented(cs, 3))) return { error: 'Oben ist noch nicht alles ' + cn(U) + '. Wähle zuerst den Schritt OLL.' };
+    if (!upToAuf(cs, solved)) { let hit = null; for (const [name, alg, hint] of PLL) { for (const u of AUF) { const w = apply(clone(cs), (u + ' ' + alg).trim()); if (upToAuf(w, solved)) { hit = { name, alg: seq(alg), hint, u }; break; } } if (hit) break; }
+      if (!hit) return { error: 'Diesen Fall erkenne ich nicht. Versuch es mit einem neuen Würfel.' };
+      const sg = mk(hit.name, top); add(sg, cs, null, hit.u); add(sg, cs, hit.name, hit.alg); sg.facts = (hit.u ? 'Zuerst oben drehen (' + hit.u + '), bis der Fall so liegt: ' : 'So liegt der Fall: ') + hit.hint + ' Algorithmus: ' + hit.alg.join(' ') + '.'; out.push(sg); }
+    if (!solved(cs)) { const u = AUF.find(u => u && solved(turn(clone(cs), u))); if (!u) return { error: 'Nach dem Algorithmus ist der Würfel nicht gelöst. Versuch es mit einem neuen Würfel.' }; const sg = mk('Ausrichten', top); add(sg, cs, null, u); sg.facts = 'Die obere Ebene mit ' + u + ' an ihren Platz drehen. Damit ist der Würfel gelöst.'; out.push(sg); }
+    return { segments: out }; }
+  function solveMethod(cs0, method, step, colors) { if (method === 'cfop' || (method === 'cfop2' && step !== 'pll')) return solveStep(cs0, step, colors);
+    if (method === 'cfop2') { const cs = clone(cs0), cn = k => COLOR[colors[k]] || colors[k]; if (solved(cs)) return { segments: [], note: 'Der Würfel ist schon gelöst.', end: cs }; const r = stPllFull(cs, cn); return r.error ? r : { segments: r.segments, end: cs }; }
     const cs = clone(cs0), cn = k => COLOR[colors[k]] || colors[k]; cn.colors = colors;
     if (solved(cs)) return { segments: [], note: 'Der Würfel ist schon gelöst.', end: cs };
     const r = STEPS[step](cs, cn, method); if (r.error) return r; return { segments: r.segments || [], note: r.note, end: cs }; }
 
   root.Cube = { fresh, clone, turn, apply, inv, invMove, seq, parse, ra, rq, dirs, solved, kind, key, VEC, LET, sticker, pieceOk,
     skey, VIEW, scanToStickersAuto, stickersToCube, cubeToStickers, parity,
-    solveCross, solveNextPair, trace, ALL18, solveMethod, inPlace, solveStep, crossOk, f2lOk, COLOR };
+    solveCross, solveNextPair, trace, ALL18, solveMethod, inPlace, PLL, solveStep, crossOk, f2lOk, COLOR };
 })(typeof window !== 'undefined' ? window : globalThis);

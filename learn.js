@@ -59,8 +59,8 @@ const LP = { states: [], moves: [], units: [], t: 0, raf: 0, last: 0, yaw: -34, 
     if (u) { if (u.label) now.append(el('em', '', u.label)); const rot = f.m[0] === 'y' || f.m[0] === 'z'; if (!isPlain()) now.append(el('span', '', f.m)); now.append(rot || !isPlain() ? moveText(f.m) : WORD[f.m] || moveText(f.m)); }
     document.querySelectorAll('#lchips span').forEach((c, k) => c.classList.toggle('cur', k === f.cur)); return f; },
   tick(ts) { this.raf = 0; if (!this.card) return; const dt = Math.max(0, Math.min(.05, (ts - this.last) / 1000)); this.last = ts; if (this.play) this.t += dt;
-    const f = this.frame(), tv = this.card.spin ? [this.yaw + dt * 32, this.pitch] : this.target(this.units[f.cur]); this.yaw += (tv[0] - this.yaw) * (this.card.spin ? 1 : Math.min(1, dt * 6)); this.pitch += (tv[1] - this.pitch) * Math.min(1, dt * 6);
-    this.draw(); const moving = Math.abs(tv[0] - this.yaw) > .3 || Math.abs(tv[1] - this.pitch) > .3; if (!REDUCED && ((this.play && this.units.length) || this.card.spin || moving)) this.loop(); },
+    const f = this.frame(), spin = this.card.spin && !(this.play && this.units.length), tv = spin ? [this.yaw + dt * 32, this.pitch] : this.target(this.units[f.cur]); if (!spin) this.yaw -= 360 * Math.round((this.yaw - tv[0]) / 360); this.yaw += (tv[0] - this.yaw) * (spin ? 1 : Math.min(1, dt * 6)); this.pitch += (tv[1] - this.pitch) * Math.min(1, dt * 6);
+    this.draw(); const moving = Math.abs(tv[0] - this.yaw) > .3 || Math.abs(tv[1] - this.pitch) > .3; if (!REDUCED && ((this.play && this.units.length) || spin || moving)) this.loop(); },
   loop() { if (!this.raf && !document.hidden && this.card && document.body.dataset.mode === 'learn') { this.last = performance.now(); this.raf = requestAnimationFrame(t => this.tick(t)); } this.draw(); } };
 document.addEventListener('visibilitychange', () => LP.loop());
 

@@ -23,6 +23,8 @@ for (const [method, lessons] of Object.entries(LESSONS)) test(method + ': alle K
 });
 
 test('Lernwege sind vollständig', () => {
-  assert.deepEqual(Object.keys(LESSONS), ['anf', 'schnell', 'cfop']);
+  assert.deepEqual(Object.keys(LESSONS), ['anf', 'schnell', 'cfop', 'cfop2']);
+  assert.equal(LESSONS.cfop2.length, 7);
+  assert.equal(LESSONS.cfop2.slice(2).flatMap(l => l.cards).filter(c => c.quiz).length, 21, 'alle 21 PLL-Fälle haben eine Karte');
   assert.equal(LESSONS.anf.length, 9); assert.equal(LESSONS.schnell.length, 8); assert.equal(LESSONS.cfop.length, 5);
 });

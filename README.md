@@ -7,10 +7,11 @@ page with no build step, no dependencies and no server. The interface is in Germ
 
 ## What it does
 
-- **Lernen** (learn): three methods, each as a path of short lessons.
+- **Lernen** (learn): four methods, each as a path of short lessons.
   - *Anfängermethode*: seven steps, without any cube notation.
   - *Schnellere Anfängermethode*: the same steps with fewer repetitions.
   - *Beginner CFOP*: cross, intuitive F2L, 2-look OLL and 2-look PLL.
+  - *CFOP*: ten further F2L cases and the full PLL (all 21 cases), on top of Beginner CFOP.
 - Every lesson has three parts: the idea, the cases as questions with two or three answers, and
   practice on a random cube.
 - **Üben** (practice): pick a method and a step and get a random cube at that step, solved move
@@ -29,7 +30,7 @@ anywhere; a content security policy forbids it.
 | File | Content |
 | --- | --- |
 | `index.html`, `style.css` | Page and look |
-| `core.js` | Cube model and the solvers for the three methods (no DOM) |
+| `core.js` | Cube model and the solvers for the four methods (no DOM) |
 | `lessons.js` | The lessons as data: cube state, moves, question and answers per card |
 | `scan.js` | Reading colours from two photos: geometry, colour samples, assignment to six colours (no DOM) |
 | `app.js` | Drawing the cube, the methods and the practice mode |

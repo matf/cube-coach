@@ -215,6 +215,48 @@
       Q('Blick 2', 'Keine fertige Seite', 'Keine Seite ist fertig. Jede Kante gehört auf die gegenüberliegende Seite. Welcher Algorithmus?', [['H-Perm', 1], ['Z-Perm', 'Bei der Z-Perm gehören die Kanten auf die Seite daneben, nicht gegenüber.']], 'H: Gegenüberliegende Kanten tauschen die Plätze. M ist die mittlere Ebene.', Object.assign({ check: 'solved' }, alg(HP))),
       Q('Blick 2', 'Und dieser?', 'Keine Seite ist fertig. Jede Kante gehört auf eine Seite daneben. Welcher Algorithmus?', [['H-Perm', 'Bei der H-Perm gehören die Kanten auf die gegenüberliegende Seite.'], ['Z-Perm', 1]], 'Z: Benachbarte Kanten tauschen paarweise die Plätze.', Object.assign({ check: 'solved' }, alg(ZP))),
       Q('Zum Schluss', 'Letzter Zug', 'Oben stimmt alles zueinander, aber noch nicht zu den Seiten. Was fehlt?', [['Oben mit U an den Platz drehen', 1], ['Noch eine T-Perm', 'Die würde wieder zwei Ecken tauschen.']], 'Kreuz, F2L, OLL, PLL: Der Würfel ist gelöst!', Object.assign({ check: 'solved' }, alg("U'"))) ] } ];
-  root.LESSONS = { anf, schnell, cfop };
+  // ---------- CFOP: fortgeschrittenes F2L und die ganze PLL ----------
+  // Seite, Vorspann, Einsetzen, Beschreibung
+  const ADV = [
+    ['L', "L' U2 L U", "L' U' L", 'Weiss zeigt nach oben. Die Kante liegt links direkt daneben, oben zeigt sie Grün.'],
+    ['R', "R U2 R' U'", "R U R'", 'Weiss zeigt nach oben. Die Kante liegt rechts direkt daneben, oben zeigt sie Grün.'],
+    ['L', "U L' U L U'", "L' U' L", 'Weiss zeigt nach links. Die Kante liegt links daneben, oben zeigt sie Grün.'],
+    ['R', "U' R U' R' U", "R U R'", 'Weiss zeigt nach rechts. Die Kante liegt rechts daneben, oben zeigt sie Grün.'],
+    ['L', "L' U L U2", "F U F'", 'Weiss zeigt nach links. Die Kante liegt links daneben, oben zeigt sie Rot.'],
+    ['R', "R U' R' U2", "F' U' F", 'Weiss zeigt nach rechts. Die Kante liegt rechts daneben, oben zeigt sie Orange.'],
+    ['L', "L' U L U L' U L U'", "L' U L", 'Weiss zeigt nach oben, aber die Ecke steht rechts neben dem Platz. Die Kante liegt rechts, oben zeigt sie Grün.'],
+    ['R', "R U' R' U' R U' R' U", "R U' R'", 'Weiss zeigt nach oben, aber die Ecke steht links neben dem Platz. Die Kante liegt links, oben zeigt sie Grün.'],
+    ['L', "U L' U2 L U'", "F U F'", 'Weiss zeigt nach vorn. Die Kante liegt links daneben, oben zeigt sie Rot.'],
+    ['R', "U' R U2 R' U", "F' U' F", 'Weiss zeigt nach vorn. Die Kante liegt rechts daneben, oben zeigt sie Orange.']];
+  const advO = side => side === 'L' ? { lit: 'cross', pieces: ['-1,-1,1', '-1,0,1'], view: [34, 30] } : { lit: 'cross', pieces: ['1,-1,1', '1,0,1'], view: [-34, 30] };
+  const advSol = ([side, pre, ins]) => ({ setup: inv(pre + ' ' + ins), sol: [['Vorspann', pre], ['Einsetzen', ins]], check: 'f2l' });
+  const advCards = ADV.map((c, i) => { const others = ADV.filter((o, j) => j !== i && o[0] === c[0] && o[1] !== c[1]), w = [others[i % others.length], others[(i + 2) % others.length]];
+    return Q('Fall ' + (i + 1), 'Platz vorn ' + (c[0] === 'L' ? 'links' : 'rechts'), c[3] + ' Welcher Vorspann verbindet die beiden?', [[c[1], 1]].concat(w.map(o => [o[1], 'Dieser Vorspann gehört zu einem anderen Fall: ' + o[3]])).sort((x, y) => x[0] < y[0] ? -1 : 1),
+      'Danach liegt das Paar verbunden oben, und du setzt es mit ' + c[2] + ' ein.', Object.assign(advSol(c), advO(c[0]))); });
+  const PL = {}; for (const [name, a, hint] of root.Cube.PLL) PL[name.replace('-Perm', '')] = [name, a, hint];
+  const pllCards = (kick, keys) => keys.map((k, i) => { const [name, a, hint] = PL[k], o = keys.filter(x => x !== k), w = [o[i % o.length], o[(i + 1) % o.length]].filter((x, j, l) => l.indexOf(x) === j);
+    return Q(kick, name, 'Der Würfel dreht sich, damit du alle vier Seiten siehst. Welcher Fall ist das?', [[name, 1]].concat(w.map(x => [PL[x][0], 'Bei der ' + PL[x][0] + ' gilt: ' + PL[x][2]])).sort((x, y) => x[0] < y[0] ? -1 : 1), 'So hältst du die ' + name + ': ' + hint, Object.assign({ spin: 1, check: 'solved' }, alg(a))); });
+  const cfop2 = [
+    { id: 'plan', nr: '0', tint: '#f8f7f2', title: 'Überblick', sub: 'Was neu ist, und zwei neue Zeichen', cards: [
+      Sh('Der Plan', 'Was ist neu?', 'Kreuz, intuitives F2L und 2-Look OLL kennst du aus Beginner CFOP. Neu sind zehn F2L-Fälle, die Züge sparen, und die ganze PLL: 21 Fälle, jeder mit einem eigenen Algorithmus.', { spin: 1 }),
+      Sh('Notation', 'Den Würfel kippen: x', 'x kippt den ganzen Würfel in dieselbe Richtung wie R: Die Vorderseite wandert nach oben. Einige PLL-Algorithmen beginnen so.', alg("x x'")),
+      Sh('Notation', 'D und kleines f', 'D dreht die untere Seite. Das kleine f dreht die vordere und die mittlere Ebene zusammen.', alg("D D' f f'")),
+      Q('Übung', 'Kippen oder drehen?', 'Was macht x?', [['Den ganzen Würfel kippen, in dieselbe Richtung wie R', 1], ['Nur die rechte Seite drehen', 'Das wäre R.'], ['Den ganzen Würfel drehen wie U', 'Das wäre y.']], 'x kippt, y dreht. Bei x wandert die Vorderseite nach oben.', alg('x')) ] },
+    { id: 'f2l', nr: 'F', tint: '#1fa85a', title: 'Fortgeschrittenes F2L', sub: 'Zehn Fälle, die Züge sparen', coach: 'f2l', cards: [
+      Sh('Die Idee', 'Erst verbinden, dann einsetzen', 'Ecke und Kante liegen oben, passen aber nicht direkt zusammen. Ein kurzer Vorspann verbindet sie. Danach setzt du das Paar mit drei Zügen ein.', Object.assign(advSol(ADV[1]), advO('R'))),
+      Sh('Gespiegelt', 'Rechts und links', 'Jeden Fall gibt es zweimal: für den Platz vorn rechts mit R und für den Platz vorn links mit L. So musst du den Würfel seltener drehen.', Object.assign(advSol(ADV[0]), advO('L'))) ].concat(advCards) },
+    { id: 'pll1', nr: 'P1', tint: '#f5821f', title: 'PLL: Nur Kanten', sub: 'Ua, Ub, H und Z', coach: 'pll', cards: [
+      Sh('Der Plan', 'PLL in einem Blick', 'Bisher hast du zuerst die Ecken und dann die Kanten getauscht. Jetzt erkennst du jeden Fall direkt und löst ihn mit einem einzigen Algorithmus.', alg(PL.T[1])),
+      Sh('So erkennst du', 'Balken, Scheinwerfer, Zweierblock', 'Schau auf die Seitenfarben der oberen Ebene. Balken: Drei gleiche Farben auf einer Seite. Scheinwerfer: Die zwei Ecken einer Seite sind gleich. Zweierblock: Eine Ecke und die Kante daneben sind gleich.', { setup: inv(PL.Ja[1]), spin: 1 }),
+      Sh('Diese Gruppe', 'Die Ecken stimmen schon', 'Bei diesen vier Fällen haben alle Seiten Scheinwerfer oder einen Balken. Nur die Kanten wandern.', { setup: inv(PL.H[1]), spin: 1 }) ].concat(pllCards('Nur Kanten', ['Ua', 'Ub', 'H', 'Z'])) },
+    { id: 'pll2', nr: 'P2', tint: '#f5821f', title: 'PLL: Nur Ecken', sub: 'Aa, Ab und E', coach: 'pll', cards: [
+      Sh('Diese Gruppe', 'Die Kanten stimmen schon', 'Dreh oben, bis alle vier Kanten zu ihren Mitten passen. Geht das, wandern nur die Ecken: Drei im Kreis (Aa, Ab) oder zwei Paare (E).', { setup: inv(PL.Aa[1]), spin: 1 }) ].concat(pllCards('Nur Ecken', ['Aa', 'Ab', 'E'])) },
+    { id: 'pll3', nr: 'P3', tint: '#f5821f', title: 'PLL: Zwei Ecken nebeneinander', sub: 'T, Ja, Jb, F, Ra und Rb', coach: 'pll', cards: [
+      Sh('Diese Gruppe', 'Scheinwerfer oder Balken', 'Diese sechs Fälle tauschen zwei benachbarte Ecken und zwei Kanten. Du erkennst sie an einem Balken oder an Scheinwerfern auf genau einer Seite.', { setup: inv(PL.T[1]), spin: 1 }) ].concat(pllCards('Benachbart', ['T', 'Ja', 'Jb', 'F', 'Ra', 'Rb'])) },
+    { id: 'pll4', nr: 'P4', tint: '#f5821f', title: 'PLL: Zwei Ecken diagonal', sub: 'Y, V, Na und Nb', coach: 'pll', cards: [
+      Sh('Diese Gruppe', 'Keine Scheinwerfer', 'Hat keine Seite Scheinwerfer und stimmen nicht alle Kanten, werden zwei Ecken diagonal getauscht. Die Zweierblöcke sagen dir, welcher Fall es ist.', { setup: inv(PL.Y[1]), spin: 1 }) ].concat(pllCards('Diagonal', ['Y', 'V', 'Na', 'Nb'])) },
+    { id: 'pll5', nr: 'P5', tint: '#f5821f', title: 'PLL: Die G-Perms', sub: 'Ga, Gb, Gc und Gd', coach: 'pll', cards: [
+      Sh('Diese Gruppe', 'Scheinwerfer und ein einzelner Block', 'Die vier G-Perms sehen sich ähnlich: Scheinwerfer auf einer Seite und genau ein Zweierblock. Halte die Scheinwerfer links und schau, wo der Block liegt.', { setup: inv(PL.Ga[1]), spin: 1 }) ].concat(pllCards('G-Perms', ['Ga', 'Gb', 'Gc', 'Gd'])) } ];
+  root.LESSONS = { anf, schnell, cfop, cfop2 };
 
 })(typeof window !== 'undefined' ? window : globalThis);

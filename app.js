@@ -16,13 +16,17 @@ const METHODS = [
       ['edges', '5', HEX.Y, 'Kanten ausrichten', '5 · Kanten ausrichten', 'all'], ['place', '6', HEX.Y, 'Ecken an den Platz', '6 · Ecken an ihren Platz', 'all'], ['twist', '7', HEX.Y, 'Ecken drehen', '7 · Gelbe Ecken drehen', 'all']]) },
   { id: 'cfop', name: 'Beginner CFOP', sub: 'Kreuz, F2L, OLL und PLL', icon: '', iconView: [-34, 26],
     intro: 'die Methode Beginner CFOP (Kreuz, intuitives F2L, 2-Look OLL, 2-Look PLL)',
-    steps: mkSteps([['cross', 'C', HEX.W, 'Kreuz', 'Das Kreuz'], ['f2l', 'F', HEX.G, 'F2L', 'F2L: Die ersten zwei Ebenen', 'focus', 1], ['oll', 'O', HEX.Y, 'OLL', 'OLL: Oben alles gelb', 'oll'], ['pll', 'P', HEX.O, 'PLL', 'PLL: Die letzte Ebene tauschen', 'all']]) } ];
+    steps: mkSteps([['cross', 'C', HEX.W, 'Kreuz', 'Das Kreuz'], ['f2l', 'F', HEX.G, 'F2L', 'F2L: Die ersten zwei Ebenen', 'focus', 1], ['oll', 'O', HEX.Y, 'OLL', 'OLL: Oben alles gelb', 'oll'], ['pll', 'P', HEX.O, 'PLL', 'PLL: Die letzte Ebene tauschen', 'all']]) },
+  { id: 'cfop2', name: 'CFOP', sub: 'Fortgeschrittenes F2L und alle 21 PLL', icon: "R U R' U' R' F R2 U' R' U' R U R' F'", iconView: [-34, 32],
+    intro: 'die Methode CFOP mit der ganzen PLL',
+    steps: mkSteps([['cross', 'C', HEX.W, 'Kreuz', 'Das Kreuz'], ['f2l', 'F', HEX.G, 'F2L', 'F2L: Die ersten zwei Ebenen', 'focus', 1], ['oll', 'O', HEX.Y, 'OLL', 'OLL: Oben alles gelb', 'oll'], ['pll', 'P', HEX.O, 'PLL', 'PLL: Alle 21 Fälle', 'all']]) } ];
 const WORD = { U: 'Oben nach links', "U'": 'Oben nach rechts', U2: 'Oben 180°', R: 'Rechts hoch', "R'": 'Rechts runter', R2: 'Rechts 180°', L: 'Links runter', "L'": 'Links hoch', L2: 'Links 180°', F: 'Vorn drehen', "F'": 'Vorn zurück', F2: 'Vorn 180°',
   B: 'Hinten drehen', "B'": 'Hinten zurück', B2: 'Hinten 180°', D: 'Unten nach rechts', "D'": 'Unten nach links', D2: 'Unten 180°', y: 'Würfel drehen', "y'": 'Würfel drehen', y2: 'Würfel drehen', z2: 'Würfel umdrehen' };
 const LSKEY = 'wuerfelcoach.methode';
 const FACE_DE = { R: 'Rechte Seite', L: 'Linke Seite', U: 'Obere Seite', D: 'Untere Seite', F: 'Vordere Seite', B: 'Hintere Seite', M: 'Mittlere Scheibe (zwischen links und rechts)', r: 'Rechte zwei Ebenen zusammen', f: 'Vordere zwei Ebenen zusammen', y: 'Ganzen Würfel drehen' };
 const moveText = m => { const s = m[1] === "'" ? 'gegen den Uhrzeigersinn' : m[1] === '2' ? 'halbe Drehung' : 'im Uhrzeigersinn';
   if (m[0] === 'z') return 'Ganzen Würfel umdrehen: Was unten war, ist jetzt oben';
+  if (m[0] === 'x') return 'Ganzen Würfel kippen: ' + (m === 'x' ? 'Die Vorderseite wandert nach oben' : m === "x'" ? 'Die Vorderseite wandert nach unten' : 'Zweimal kippen');
   if (m[0] === 'y') return 'Ganzen Würfel drehen: ' + (m === 'y' ? 'Die rechte Seite kommt nach vorn' : m === "y'" ? 'Die linke Seite kommt nach vorn' : 'Die hintere Seite kommt nach vorn');
   if (m[0] === 'M') return FACE_DE.M + ', ' + (m[1] === '2' ? 'halbe Drehung' : m[1] === "'" ? 'nach oben (von vorn gesehen)' : 'nach unten (von vorn gesehen)');
   return FACE_DE[m[0]] + ', ' + s; };

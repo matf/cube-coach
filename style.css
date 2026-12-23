@@ -68,7 +68,8 @@ body[data-mode="home"] .modes { visibility:hidden }
 .logo { display:grid; grid-template-columns:repeat(3, 15px); gap:3px; padding:5px; background:var(--ink); border-radius:11px; transform:rotate(-8deg); box-shadow:0 5px 0 #10243a33 }
 .logo i { width:15px; height:15px; border-radius:3px }
 .lab { font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#1b4a8a; margin-bottom:-8px }
-.methods { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px }
+.methods { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px }
+@media (max-width:1080px) { .methods { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
 .methods button { border:2px solid var(--ink); background:var(--paper); border-radius:20px; padding:10px 14px 10px 8px; cursor:pointer; display:flex; gap:8px; align-items:center; text-align:left; min-width:0; box-shadow:0 6px 0 #10243a26; transition:transform .08s, box-shadow .08s }
 .methods button:hover { background:#fff }
 .methods button:active { transform:translateY(3px); box-shadow:0 3px 0 #10243a26 }
