@@ -60,9 +60,27 @@
 <div class="methods" id="method" role="group" aria-labelledby="mlab"></div>
 <p class="lab" id="slab">Welchen Schritt übst du?</p>
 <div class="steps" id="steps" role="group" aria-labelledby="slab"></div>
+<section class="card own" aria-labelledby="h-own">
+  <div class="ownhead"><div><h2 id="h-own">Eigener Würfel</h2><p class="muted" id="ownHint">Zwei Fotos über Eck, und die App zeigt die Lösung für deinen Würfel. Die Fotos bleiben auf deinem Gerät.</p></div>
+    <button class="btn main" id="ownStart">Würfel fotografieren</button></div>
+  <div id="ownPanel" hidden>
+    <p class="ownstep" id="ownStep"></p>
+    <div class="shot" id="shotBox"><video id="video" autoplay playsinline muted hidden></video><canvas id="shot"></canvas></div>
+    <p class="msg" id="ownMsg" hidden></p>
+    <div class="row" id="ownBtns">
+      <button class="btn main" id="ownSnap">Aufnehmen</button>
+      <label class="btn" for="ownFile" id="ownFileLab">Foto wählen</label><input class="file" type="file" id="ownFile" accept="image/*">
+      <button class="btn main" id="ownOk" hidden>Passt, weiter</button>
+      <button class="btn" id="ownRedo" hidden>Nochmals aufnehmen</button>
+      <button class="btn main" id="ownSolve" hidden>Lösung zeigen</button>
+      <button class="btn" id="ownBack" hidden>Punkte anpassen</button>
+      <button class="btn" id="ownCancel">Abbrechen</button>
+    </div>
+  </div>
+</section>
 <main>
   <section class="card stage" aria-labelledby="h-loes">
-    <div class="top"><h2 id="h-loes"><span id="solTitle">Lösung</span></h2><button class="btn small" id="demo">Neuer Würfel</button></div>
+    <div class="top"><h2 id="h-loes"><span id="solTitle">Lösung</span> <span class="badge" id="ownBadge" hidden>Dein Würfel</span></h2><button class="btn small" id="demo">Neuer Würfel</button></div>
     <div class="view" id="view"><canvas id="cube"></canvas><span class="after" id="after" hidden>So sieht es danach aus</span><p class="now" id="now"></p></div>
     <div class="ctrl">
       <button class="btn" id="prev" aria-label="Einen Zug zurück">◀ Zurück</button>
@@ -78,7 +96,9 @@
 </div>
 <script src="core.js"></script>
 <script src="lessons.js"></script>
+<script src="scan.js"></script>
 <script src="app.js"></script>
+<script src="photo.js"></script>
 <script src="learn.js"></script>
 </body>
 </html>

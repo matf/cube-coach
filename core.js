@@ -41,6 +41,24 @@
 
   // ---------- Sticker <-> Würfel ----------
   const skey = (p, n) => key(p) + '|' + key(n);
+  // Ansicht eines Fotos über Eck: obere Seite, links unten die vordere, rechts unten die rechte Seite. Zeile und Spalte -> Platz und Richtung.
+  const VIEW = { top: (r, c) => [[c - 1, 1, r - 1], [0, 1, 0]], left: (r, c) => [[c - 1, 1 - r, 1], [0, 0, 1]], right: (r, c) => [[1, 1 - r, 1 - c], [1, 0, 0]] };
+  // Fotos in beliebiger Haltung: Die Mitten zeigen, wie die zwei Ansichten zueinander liegen (Standard-Farbschema).
+  const OPP = { W: 'Y', Y: 'W', G: 'B', B: 'G', R: 'O', O: 'R' };
+  const crossV = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dotV = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  function scanToStickersAuto(scan) { const cell = (ph, face, r, c) => { const g = scan[ph] && scan[ph][face]; if (!Array.isArray(g) || g.length !== 3 || !Array.isArray(g[r])) throw { kind: 'format' }; return String(g[r][c] || '?').trim().toUpperCase()[0]; };
+    const mids = ph => ['top', 'left', 'right'].map(f => cell(ph, f, 1, 1)), m1 = mids('photo1'), m2 = mids('photo2'), all = m1.concat(m2);
+    if (all.some(k => !OPP[k])) throw { kind: 'mids' };
+    const twice = m1.filter(k => m2.includes(k)), missing = Object.keys(OPP).filter(k => !all.includes(k));
+    if (twice.length || missing.length) throw { kind: 'overlap', twice, missing, same: new Set(m1).size < 3 || new Set(m2).size < 3 };
+    const nrm = {}; [[0, 1, 0], [0, 0, 1], [1, 0, 0]].forEach((v, i) => { nrm[m1[i]] = v; nrm[OPP[m1[i]]] = v.map(x => -x + 0); });
+    const nt = nrm[m2[0]], nl = nrm[m2[1]], nr = nrm[m2[2]]; if (!same(crossV(nr, nt), nl)) throw { kind: 'mirror' };
+    const up = nrm.Y, front = nrm.G, right = crossV(up, front), norm = v => [dotV(v, right) + 0, dotV(v, up) + 0, dotV(v, front) + 0];
+    const toCube = v => [0, 1, 2].map(i => v[0] * nr[i] + v[1] * nt[i] + v[2] * nl[i] + 0), map = {};
+    for (const photo of ['photo1', 'photo2']) for (const face of ['top', 'left', 'right']) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { let [p, n] = VIEW[face](r, c); if (photo === 'photo2') { p = toCube(p); n = toCube(n); }
+      map[skey(norm(p), norm(n))] = cell(photo, face, r, c); }
+    return map; }
 
   function stickersToCube(map) { const errors = [], colors = {}, letterOf = {};
     for (const k of LET) { const col = map[skey(VEC[k], VEC[k])]; colors[k] = col; if (letterOf[col]) errors.push('Zwei Mitten haben dieselbe Farbe.'); letterOf[col] = k; }
@@ -354,6 +372,6 @@
     const r = STEPS[step](cs, cn, method); if (r.error) return r; return { segments: r.segments || [], note: r.note, end: cs }; }
 
   root.Cube = { fresh, clone, turn, apply, inv, invMove, seq, parse, ra, rq, dirs, solved, kind, key, VEC, LET, sticker, pieceOk,
-    skey, stickersToCube, cubeToStickers, parity,
+    skey, VIEW, scanToStickersAuto, stickersToCube, cubeToStickers, parity,
     solveCross, solveNextPair, trace, ALL18, solveMethod, inPlace, solveStep, crossOk, f2lOk, COLOR };
 })(typeof window !== 'undefined' ? window : globalThis);

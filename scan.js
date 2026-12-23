@@ -1,0 +1,54 @@
+// Würfel-Coach: Farben aus zwei Fotos lesen. Reine Rechnung ohne DOM: Geometrie der drei sichtbaren Seiten, Farbproben, Zuordnung zu sechs Farben.
+(function (root) {
+  'use strict';
+  // Sieben Punkte beschreiben den Würfel über Eck: Mitte (wo sich drei Seiten treffen), oben, oben rechts, unten rechts, unten, unten links, oben links.
+  const KEYS = ['c', 't', 'tr', 'br', 'b', 'bl', 'tl'];
+  function defaultHandles(aspect) { const R = .36, w = Math.min(1, 1 / aspect), h = Math.min(1, aspect), dx = R * Math.cos(Math.PI / 6) * w, dy = R * h;
+    return { c: [.5, .5], t: [.5, .5 - dy], tr: [.5 + dx, .5 - dy / 2], br: [.5 + dx, .5 + dy / 2], b: [.5, .5 + dy], bl: [.5 - dx, .5 + dy / 2], tl: [.5 - dx, .5 - dy / 2] }; }
+  // Die vier Ecken jeder Seite in der Reihenfolge (0,0), (1,0), (0,1), (1,1) für Spalte/Zeile
+  const QUADS = h => ({ top: [h.t, h.tr, h.tl, h.c], left: [h.tl, h.c, h.bl, h.b], right: [h.c, h.tr, h.b, h.br] });
+  // Perspektivische Abbildung vom Einheitsquadrat auf ein Viereck
+  function warp([p00, p10, p01, p11]) { const dx1 = p10[0] - p11[0], dx2 = p01[0] - p11[0], dx3 = p00[0] - p10[0] + p11[0] - p01[0], dy1 = p10[1] - p11[1], dy2 = p01[1] - p11[1], dy3 = p00[1] - p10[1] + p11[1] - p01[1];
+    const den = dx1 * dy2 - dx2 * dy1 || 1e-9, g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den;
+    const a = p10[0] - p00[0] + g * p10[0], b = p01[0] - p00[0] + h * p01[0], d = p10[1] - p00[1] + g * p10[1], e = p01[1] - p00[1] + h * p01[1];
+    return (u, v) => { const w = g * u + h * v + 1; return [(a * u + b * v + p00[0]) / w, (d * u + e * v + p00[1]) / w]; }; }
+  // 27 Messpunkte: Reihenfolge top, left, right; je Zeile, je Spalte
+  function points(handles) { const q = QUADS(handles), out = [];
+    for (const face of ['top', 'left', 'right']) { const f = warp(q[face]); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) out.push(f((c + .5) / 3, (r + .5) / 3)); }
+    return out; }
+  // Mittlere Farbe um einen Punkt; die hellsten Pixel (Spiegelungen) und die dunkelsten (Fugen) zählen nicht mit
+  function sample(img, x, y, rad) { const px = [], x0 = Math.max(0, Math.round(x - rad)), x1 = Math.min(img.width - 1, Math.round(x + rad)), y0 = Math.max(0, Math.round(y - rad)), y1 = Math.min(img.height - 1, Math.round(y + rad));
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const k = (j * img.width + i) * 4; px.push([img.data[k], img.data[k + 1], img.data[k + 2]]); }
+    if (!px.length) return [128, 128, 128]; px.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]));
+    const lo = Math.floor(px.length * .15), hi = Math.max(lo + 1, Math.ceil(px.length * .75)), s = [0, 0, 0]; for (let i = lo; i < hi; i++) for (let k = 0; k < 3; k++) s[k] += px[i][k];
+    return s.map(v => v / (hi - lo)); }
+  function sampleAll(img, handles) { const pts = points(handles), h = handles, size = Math.hypot((h.tr[0] - h.tl[0]) * img.width, (h.b[1] - h.t[1]) * img.height) / 2, rad = Math.max(2, size * .028);
+    return pts.map(p => sample(img, p[0] * img.width, p[1] * img.height, rad)); }
+  // sRGB -> Lab
+  function lab([r, g, b]) { const f = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }, R = f(r), G = f(g), B = f(b);
+    const t = v => v > .008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116, X = t((.4124 * R + .3576 * G + .1805 * B) / .95047), Y = t(.2126 * R + .7152 * G + .0722 * B), Z = t((.0193 * R + .1192 * G + .9505 * B) / 1.08883);
+    return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; }
+  // Abstand zweier Farben: Die Helligkeit zählt wenig, weil die drei Seiten verschieden beleuchtet sind
+  const dist = (p, q) => Math.hypot((p[0] - q[0]) * .3, p[1] - q[1], p[2] - q[2]);
+  // Zuordnung mit kleinsten Gesamtkosten (ungarische Methode), cost[i][j], quadratisch
+  function assign(cost) { const n = cost.length, u = new Array(n + 1).fill(0), v = new Array(n + 1).fill(0), p = new Array(n + 1).fill(0), way = new Array(n + 1).fill(0);
+    for (let i = 1; i <= n; i++) { p[0] = i; let j0 = 0; const minv = new Array(n + 1).fill(Infinity), used = new Array(n + 1).fill(false);
+      do { used[j0] = true; const i0 = p[j0]; let delta = Infinity, j1 = 0;
+        for (let j = 1; j <= n; j++) if (!used[j]) { const cur = cost[i0 - 1][j - 1] - u[i0] - v[j]; if (cur < minv[j]) { minv[j] = cur; way[j] = j0; } if (minv[j] < delta) { delta = minv[j]; j1 = j; } }
+        for (let j = 0; j <= n; j++) if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta; j0 = j1; } while (p[j0] !== 0);
+      do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0); }
+    const res = new Array(n); for (let j = 1; j <= n; j++) res[p[j] - 1] = j - 1; return res; }
+  // Namen der sechs Mitten: Weiss ist die blasseste, die anderen der Reihe nach im Farbkreis
+  function nameCentres(labs) { const chroma = labs.map(l => Math.hypot(l[1], l[2])), w = chroma.indexOf(Math.min(...chroma)), names = new Array(6); names[w] = 'W';
+    const rest = labs.map((l, i) => i).filter(i => i !== w).sort((i, j) => hue(labs[i]) - hue(labs[j])); ['R', 'O', 'Y', 'G', 'B'].forEach((k, n) => { names[rest[n]] = k; }); return names; }
+  const hue = l => (Math.atan2(l[2], l[1]) * 180 / Math.PI + 400) % 360;   // Rot liegt nahe 0 Grad und soll nicht hinter Blau einsortiert werden
+  // Zwei Fotos mit je 27 Farbproben -> Buchstaben im Format von Cube.scanToStickersAuto. Jede Farbe kommt genau neunmal vor.
+  function classify(rgbA, rgbB) { const all = rgbA.concat(rgbB).map(lab), mid = [4, 13, 22, 31, 40, 49], names = nameCentres(mid.map(i => all[i])), others = all.map((l, i) => i).filter(i => !mid.includes(i));
+    let proto = mid.map(i => all[i]), pick = null;
+    for (let round = 0; round < 3; round++) { const cost = others.map(i => { const row = []; for (let k = 0; k < 6; k++) { const d = dist(all[i], proto[k]); for (let n = 0; n < 8; n++) row.push(d * d); } return row; });
+      pick = assign(cost).map(j => Math.floor(j / 8));
+      proto = mid.map((m, k) => { const s = all[m].map(v => v * 3); let n = 3; others.forEach((i, x) => { if (pick[x] === k) { for (let c = 0; c < 3; c++) s[c] += all[i][c]; n++; } }); return s.map(v => v / n); }); }
+    const letters = new Array(54); mid.forEach((m, k) => { letters[m] = names[k]; }); others.forEach((i, x) => { letters[i] = names[pick[x]]; }); return letters; }
+  function toScan(letters) { const face = (o) => [0, 1, 2].map(r => letters.slice(o + r * 3, o + r * 3 + 3)), ph = o => ({ top: face(o), left: face(o + 9), right: face(o + 18) }); return { photo1: ph(0), photo2: ph(27) }; }
+  root.Scan = { KEYS, defaultHandles, points, sampleAll, classify, toScan, lab, warp };
+})(typeof window !== 'undefined' ? window : globalThis);

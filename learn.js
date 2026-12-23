@@ -12,7 +12,7 @@ const lessons = () => LESSONS[L.method] || [], el = (tag, cls, text) => { const 
 const cardsOf = les => les.cards.concat([{ ph: 3, end: 1 }]);
 const mini = (cv, setup, view, lit) => drawCube(cv, C.apply(C.fresh(), setup || ''), { yaw: view[0], pitch: view[1], zoom: 1.28, color: litColor(lit || 'all', new Set()) });
 
-function setMode(m, keep) { document.body.dataset.mode = m; if (m !== 'coach') L.from = null; $('backLesson').hidden = !L.from;
+function setMode(m, keep) { document.body.dataset.mode = m; if (m !== 'coach') { L.from = null; closeOwn(); } $('backLesson').hidden = !L.from;
   for (const [id, k] of [['navLearn', 'learn'], ['navCoach', 'coach']]) $(id).setAttribute('aria-pressed', m === k);
   if (m === 'home') renderHome(); if (m === 'learn') renderLearn(); if (m === 'coach') { renderSteps(); draw(); loop(); }
   if (!keep) scrollTo(0, 0); }
@@ -83,7 +83,7 @@ function renderCard() { const les = lessons().find(l => l.id === L.lesson), card
   $('lnext').disabled = !L.answered; $('lskip').hidden = !card.quiz; $('lskip').onclick = () => { box.querySelectorAll('button').forEach((b, i) => card.quiz.opts[i].ok && b.classList.add('yes')); reveal(card.quiz.yes, ''); }; }
 function closeLesson() { L.lesson = null; renderLearn(); scrollTo(0, 0); }
 function openCoach(les) { S.method = L.method; S.step = les.coach; try { localStorage.setItem(LSKEY, S.method); } catch (e) {}
-  S.map = demoCube(Date.now() % 100000 + 1); L.from = les.id; setMode('coach'); rebuild(); $('h-loes').scrollIntoView({ block: 'start' }); }
+  setOwn(false); S.map = demoCube(Date.now() % 100000 + 1); L.from = les.id; setMode('coach'); rebuild(); $('h-loes').scrollIntoView({ block: 'start' }); }
 $('lprev').onclick = () => { if (L.card > 0) { L.card--; renderCard(); } };
 $('lback').onclick = closeLesson;
 $('backLesson').onclick = () => { const id = L.from; setMode('learn', true); openLesson(id, cardsOf(lessons().find(l => l.id === id)).length - 1); };

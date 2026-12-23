@@ -16,9 +16,13 @@ page with no build step, no dependencies and no server. The interface is in Germ
 - **Üben** (practice): pick a method and a step and get a random cube at that step, solved move
   by move. The current move plays in a loop, with an arrow on the face that turns, until you tap
   *Weiter*.
+- **Eigener Würfel** (your own cube, in practice mode): take two photos of the cube over a corner,
+  so that together they show all six sides. Drag seven points onto the cube's corners, check the
+  colours the page read, tap a circle to correct one, and get the solution for your cube.
 
-Progress and the chosen method stay in your browser (`localStorage`). The page loads nothing from
-other sites; a content security policy forbids it.
+Progress and the chosen method stay in your browser (`localStorage`). The photos are read in the
+browser and never leave the device. The page loads nothing from other sites and sends nothing
+anywhere; a content security policy forbids it.
 
 ## Files
 
@@ -27,7 +31,9 @@ other sites; a content security policy forbids it.
 | `index.html`, `style.css` | Page and look |
 | `core.js` | Cube model and the solvers for the three methods (no DOM) |
 | `lessons.js` | The lessons as data: cube state, moves, question and answers per card |
+| `scan.js` | Reading colours from two photos: geometry, colour samples, assignment to six colours (no DOM) |
 | `app.js` | Drawing the cube, the methods and the practice mode |
+| `photo.js` | Camera, the seven corner points and the colour check |
 | `learn.js` | Start screen, lesson list and lesson cards |
 | `fonts/` | Fira Sans and DM Mono (SIL Open Font License, see the licence files there) |
 | `test/` | Solver and lesson checks |
@@ -40,7 +46,11 @@ Every push to `main` runs the tests and, if they pass, publishes the site throug
 `.github/workflows/pages.yml` (Pages source: GitHub Actions).
 
 The tests solve random cubes with every method and check every lesson card: the shown moves must
-really finish the step the card is about.
+really finish the step the card is about. They also read cubes back from noisy colour samples.
+
+How the photos are read: the two photos show opposite corners. The six centres tell how the two
+views fit together (standard colour scheme). The 48 other stickers are sorted into the six
+colours so that each colour occurs nine times, by closeness to the centres' colours.
 
 ## License
 

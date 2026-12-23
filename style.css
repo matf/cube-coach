@@ -129,3 +129,8 @@ main { display:grid; grid-template-columns:minmax(0, 430px) minmax(0, 1fr); gap:
 #coach main { grid-template-columns:minmax(0, 1fr) }
 footer { font-size:13px; color:var(--soft); text-align:center; margin-top:8px } footer a { color:inherit }
 
+.own { gap:14px } .ownhead { display:flex; gap:12px 20px; align-items:center; justify-content:space-between; flex-wrap:wrap } .ownhead h2 { font-size:20px } .ownhead p { max-width:60ch }
+.ownstep { font-weight:600; font-size:18px } .ownstep b { font:500 14px var(--mono); background:var(--yellow); border-radius:7px; padding:2px 8px; margin-right:8px }
+.shot { position:relative; background:#10243a; border-radius:14px; overflow:hidden; max-width:560px; touch-action:none }
+.shot video { display:block; width:100% } .shot canvas { display:block; width:100% } .shot video:not([hidden]) + canvas { position:absolute; inset:0; height:100% }
+.shot.pair { max-width:none; display:block } .file { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none }
