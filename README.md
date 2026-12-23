@@ -36,6 +36,9 @@ other sites; a content security policy forbids it.
 
 No build: serve the folder (`python3 -m http.server`) and open it. Tests: `node --test`.
 
+Every push to `main` runs the tests and, if they pass, publishes the site through
+`.github/workflows/pages.yml` (Pages source: GitHub Actions).
+
 The tests solve random cubes with every method and check every lesson card: the shown moves must
 really finish the step the card is about.
 
