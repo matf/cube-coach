@@ -195,21 +195,21 @@
   // Lernen, Üben und Trainer nutzen alle diese eine Tabelle.
   const LL2 = [
     ['ollE', 'line', 'Linie', 'Zwei gelbe Kanten liegen sich gegenüber. Halte die Linie waagrecht.', "F R U R' U' F'", []],
-    ['ollE', 'angle', 'Winkel', 'Zwei gelbe Kanten nebeneinander. Halte den Winkel hinten links.', "F U R U' R' F'", ["U2 f R U R' U' f'"]],
-    ['ollE', 'dot', 'Punkt', 'Keine Kante zeigt Gelb nach oben. Die Haltung ist egal.', "R U' R2 D' r U r' D R2 U R'", ["U F R U R' U' F' f R U R' U' f'", "F R U R' U' F' f R U R' U' f'"]],
-    ['ollC', 'sune', 'Sune', 'Eine gelbe Ecke, vorn links. Vorn rechts zeigt Gelb zu dir.', "R U R' U R U2 R'", ["y' R' U2 R U R' U R"]],
-    ['ollC', 'antisune', 'Antisune', 'Eine gelbe Ecke, hinten links. Vorn links zeigt Gelb zu dir.', "R' U' R U' R' U2 R", ["y R U2 R' U' R U' R'"]],
-    ['ollC', 'h', 'H', 'Keine gelbe Ecke. Gelb zeigt zweimal nach links und zweimal nach rechts.', "R U R' U R U' R' U R U2 R'", ["y R U2 R' U' R U R' U' R U' R'"]],
-    ['ollC', 'pi', 'Pi', 'Keine gelbe Ecke. Links zeigt Gelb zweimal zur Seite, rechts nach vorn und nach hinten.', "R U2 R2 U' R2 U' R2 U2 R", ["R' U2 R2 U R2 U R2 U2 R'"]],
-    ['ollC', 'u', 'U (Scheinwerfer)', 'Zwei gelbe Ecken vorn. Hinten zeigt Gelb zweimal nach hinten.', "R2 D' R U2 R' D R U2 R", ["U2 R2 D R' U2 R D' R' U2 R'"]],
+    ['ollE', 'angle', 'Winkel', 'Zwei gelbe Kanten nebeneinander. Halte den Winkel hinten links.', "F U R U' R' F'", []],
+    ['ollE', 'dot', 'Punkt', 'Keine Kante zeigt Gelb nach oben. Die Haltung ist egal.', "R U' R2 D' r U r' D R2 U R'", []],
+    ['ollC', 'sune', 'Sune', 'Eine gelbe Ecke, vorn links. Vorn rechts zeigt Gelb zu dir.', "R U R' U R U2 R'", []],
+    ['ollC', 'antisune', 'Antisune', 'Eine gelbe Ecke, hinten links. Vorn links zeigt Gelb zu dir.', "R' U' R U' R' U2 R", []],
+    ['ollC', 'h', 'H', 'Keine gelbe Ecke. Gelb zeigt zweimal nach links und zweimal nach rechts.', "R U R' U R U' R' U R U2 R'", []],
+    ['ollC', 'pi', 'Pi', 'Keine gelbe Ecke. Links zeigt Gelb zweimal zur Seite, rechts nach vorn und nach hinten.', "R U2 R2 U' R2 U' R2 U2 R", []],
+    ['ollC', 'u', 'U (Scheinwerfer)', 'Zwei gelbe Ecken vorn. Hinten zeigt Gelb zweimal nach hinten.', "R2 D' R U2 R' D R U2 R", []],
     ['ollC', 't', 'T', 'Zwei gelbe Ecken rechts. Links zeigt Gelb nach vorn und nach hinten.', "r U R' U' r' F R F'", []],
-    ['ollC', 'l', 'L (Diagonal)', 'Zwei gelbe Ecken diagonal: hinten links und vorn rechts.', "F R' F' r U R U' r'", ["R U2 R D R' U2 R D' R2"]],
-    ['pllC', 'adj', 'Ecken nebeneinander', 'Eine Seite hat Scheinwerfer: zwei gleiche Ecken. Halte sie links.', "R U R' U' R' F R2 U' R' U' R U R' F'", ["R U R' U' R' F R2 U' R' U F' L' U L U2"]],
-    ['pllC', 'diag', 'Ecken diagonal', 'Keine Seite hat Scheinwerfer.', "F R U' R' U' R U R' F' R U R' U' R' F R F'", ["F R' F R2 U' R' U' R U R' F' R U R' U' F'"]],
-    ['pllE', 'ua', 'Ua', 'Hinten ein fertiger Balken. Die vordere Kante gehört nach rechts.', "R U' R U R U R U' R' U' R2", ["M2 U M U2 M' U M2"]],
-    ['pllE', 'ub', 'Ub', 'Hinten ein fertiger Balken. Die vordere Kante gehört nach links.', "R2 U R U R' U' R' U' R' U R'", ["M2 U' M U2 M' U' M2"]],
-    ['pllE', 'hp', 'H-Perm', 'Kein Balken. Jede Kante gehört auf die gegenüberliegende Seite.', 'M2 U M2 U2 M2 U M2', ["M2 U' M2 U2 M2 U' M2"]],
-    ['pllE', 'zp', 'Z-Perm', 'Kein Balken. Die vordere Kante tauscht mit der linken, die hintere mit der rechten.', "M' U M2 U M2 U M' U2 M2 U'", ["U M' U' M2 U' M2 U' M' U2 M2"]]];
+    ['ollC', 'l', 'L (Diagonal)', 'Zwei gelbe Ecken diagonal: hinten links und vorn rechts.', "F R' F' r U R U' r'", []],
+    ['pllC', 'adj', 'Ecken nebeneinander', 'Eine Seite hat Scheinwerfer: zwei gleiche Ecken. Halte sie links.', "R U R' U' R' F R2 U' R' U' R U R' F'", []],
+    ['pllC', 'diag', 'Ecken diagonal', 'Keine Seite hat Scheinwerfer.', "F R U' R' U' R U R' F' R U R' U' R' F R F'", []],
+    ['pllE', 'ua', 'Ua', 'Hinten ein fertiger Balken. Die vordere Kante gehört nach rechts.', "M2 U M U2 M' U M2", []],
+    ['pllE', 'ub', 'Ub', 'Hinten ein fertiger Balken. Die vordere Kante gehört nach links.', "M2 U' M U2 M' U' M2", []],
+    ['pllE', 'hp', 'H-Perm', 'Kein Balken. Jede Kante gehört auf die gegenüberliegende Seite.', 'M2 U M2 U2 M2 U M2', []],
+    ['pllE', 'zp', 'Z-Perm', 'Kein Balken. Die vordere Kante tauscht mit der linken, die hintere mit der rechten.', "M' U M2 U M2 U M' U2 M2 U'", []]];
   const llGroup = g => LL2.filter(c => c[0] === g).map(c => [c[2], c[4], c[3]]);
   const OLL_EDGES = llGroup('ollE'), OLL_CORNERS = llGroup('ollC'), PLL_CORNERS = llGroup('pllC'), PLL_EDGES = llGroup('pllE');
   function pick(cs, table, test) { for (const [name, alg, hint] of table) for (const u of AUF) { const w = apply(clone(cs), (u + ' ' + alg).trim()); if (test(w)) return { name, hint, pre: u, alg: seq(alg) }; } return null; }
@@ -386,8 +386,8 @@
   // ---------- CFOP: die ganze PLL in einem Blick ----------
   // Name, Algorithmus, woran man den Fall in dieser Haltung erkennt
   const PLL = [
-    ['Ua-Perm', "R U' R U R U R U' R' U' R2", 'Hinten ist ein fertiger Balken, die Ecken stimmen. Die vordere Kante gehört nach rechts.'],
-    ['Ub-Perm', "R2 U R U R' U' R' U' R' U R'", 'Hinten ist ein fertiger Balken, die Ecken stimmen. Die vordere Kante gehört nach links.'],
+    ['Ua-Perm', "M2 U M U2 M' U M2", 'Hinten ist ein fertiger Balken, die Ecken stimmen. Die vordere Kante gehört nach rechts.'],
+    ['Ub-Perm', "M2 U' M U2 M' U' M2", 'Hinten ist ein fertiger Balken, die Ecken stimmen. Die vordere Kante gehört nach links.'],
     ['H-Perm', 'M2 U M2 U2 M2 U M2', 'Auf allen vier Seiten Scheinwerfer. Jede Kante gehört auf die gegenüberliegende Seite.'],
     ['Z-Perm', "M' U M2 U M2 U M' U2 M2 U'", 'Auf allen vier Seiten Scheinwerfer. Die Kanten vorn und links gehören vertauscht, ebenso hinten und rechts.'],
     ['Aa-Perm', "x R' U R' D2 R U' R' D2 R2 x'", 'Alle Kanten stimmen. Scheinwerfer hinten, vorn links ein Winkel aus zwei Zweierblöcken.'],
