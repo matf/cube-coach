@@ -13,10 +13,10 @@ const cardsOf = les => les.cards.concat([{ ph: 3, end: 1 }]);
 const mini = (cv, setup, view, lit) => drawCube(cv, C.apply(C.fresh(), setup || ''), { yaw: view[0], pitch: view[1], zoom: 1.28, color: litColor(lit || 'all', new Set()) });
 
 function setMode(m, keep) { document.body.dataset.mode = m; if (m !== 'coach') { L.from = null; closeOwn(); } $('backLesson').hidden = !L.from;
-  for (const [id, k] of [['navLearn', 'learn'], ['navCoach', 'coach']]) $(id).setAttribute('aria-pressed', m === k);
-  if (m === 'home') renderHome(); if (m === 'learn') renderLearn(); if (m === 'coach') { renderSteps(); draw(); loop(); }
+  for (const [id, k] of [['navLearn', 'learn'], ['navCoach', 'coach'], ['navTrainer', 'trainer']]) $(id).setAttribute('aria-pressed', m === k);
+  if (m === 'home') renderHome(); if (m === 'learn') renderLearn(); if (m === 'coach') { renderSteps(); draw(); loop(); } if (m === 'trainer') TRN.open();
   if (!keep) scrollTo(0, 0); }
-function renderHome() { mini($('homeLearn'), 'F2 R2 B2 L2', [-34, 40]); mini($('homeCoach'), "R U F' L2 D B R' U2 F", [-34, 26]); }
+function renderHome() { mini($('homeLearn'), 'F2 R2 B2 L2', [-34, 40]); mini($('homeCoach'), "R U F' L2 D B R' U2 F", [-34, 26]); mini($('homeTrainer'), "R U2 R' U' R U' R'", [-34, 44], 'oll'); }
 
 // ---------- Farben nach Lernziel ----------
 function litColor(lit, focus) { return (q, f) => { if (!f.k) return null; const col = HEX[STD[f.k]], n = C.kind(q.h), h = q.h;
@@ -87,8 +87,8 @@ function openCoach(les) { S.method = L.method; S.step = les.coach; try { localSt
 $('lprev').onclick = () => { if (L.card > 0) { L.card--; renderCard(); } };
 $('lback').onclick = closeLesson;
 $('backLesson').onclick = () => { const id = L.from; setMode('learn', true); openLesson(id, cardsOf(lessons().find(l => l.id === id)).length - 1); };
-$('navLearn').onclick = () => setMode('learn'); $('navCoach').onclick = () => setMode('coach'); $('goLearn').onclick = () => setMode('learn'); $('goCoach').onclick = () => setMode('coach'); $('homeLink').onclick = () => setMode('home');
-addEventListener('resize', () => { const m = document.body.dataset.mode; if (m === 'home') renderHome(); if (m === 'learn') { if (L.lesson) LP.draw(); else renderLearn(); } });
+$('navLearn').onclick = () => setMode('learn'); $('navCoach').onclick = () => setMode('coach'); $('goLearn').onclick = () => setMode('learn'); $('goCoach').onclick = () => setMode('coach'); $('navTrainer').onclick = () => setMode('trainer'); $('goTrainer').onclick = () => setMode('trainer'); $('homeLink').onclick = () => setMode('home');
+addEventListener('resize', () => { const m = document.body.dataset.mode; if (m === 'trainer') TRN.redraw(); if (m === 'home') renderHome(); if (m === 'learn') { if (L.lesson) LP.draw(); else renderLearn(); } });
 
 // ---------- Start ----------
 start(); setMode('home');

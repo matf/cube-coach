@@ -36,10 +36,10 @@ header { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; justif
 .modes { display:flex; border:2px solid var(--ink); border-radius:999px; overflow:hidden; background:var(--paper); box-shadow:0 4px 0 #10243a26 }
 .modes button { border:0; background:none; padding:9px 20px; font-weight:600; cursor:pointer } .modes button + button { border-left:2px solid var(--ink) }
 .modes button[aria-pressed="true"] { background:var(--ink); color:#fff }
-.mode { display:none; flex-direction:column; gap:18px } body[data-mode="home"] #home, body[data-mode="learn"] #learn, body[data-mode="coach"] #coach { display:flex }
+.mode { display:none; flex-direction:column; gap:18px } body[data-mode="home"] #home, body[data-mode="learn"] #learn, body[data-mode="coach"] #coach, body[data-mode="trainer"] #trainer { display:flex }
 body[data-mode="home"] .modes { visibility:hidden }
 .hometitle { font-size:30px; margin-top:8px }
-.choice { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px }
+.choice { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px }
 .choice button { border:2px solid var(--ink); background:var(--paper); border-radius:26px; padding:22px; cursor:pointer; display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center; box-shadow:0 8px 0 #10243a26; transition:transform .08s, box-shadow .08s }
 .choice button:hover { background:#fff } .choice button:active { transform:translateY(4px); box-shadow:0 4px 0 #10243a26 }
 .choice canvas { width:200px; height:200px; max-width:100% } .choice b { display:block; font-size:30px } .choice span span { display:block; color:var(--soft); max-width:34ch; margin-top:4px }
@@ -137,3 +137,19 @@ footer { font-size:13px; color:var(--soft); text-align:center; margin-top:8px } 
 .shot.pair { max-width:none; display:block } .file { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none }
 .pal { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-weight:600 } .pal .sw { width:44px; height:44px; border-radius:50%; border:3px solid var(--ink); cursor:pointer; padding:0; box-shadow:0 3px 0 #10243a33 }
 .sw-W { background:#f8f7f2 } .sw-Y { background:#f6d21c } .sw-G { background:#1fa85a } .sw-B { background:#2360d8 } .sw-R { background:#d93036 } .sw-O { background:#f5821f }
+.trn { gap:14px } .trgroups { display:flex; flex-wrap:wrap; gap:8px }
+.trgroups button { border:2px solid var(--ink); background:var(--paper); border-radius:999px; padding:6px 14px; font-weight:600; font-size:14px; cursor:pointer } .trgroups button[aria-pressed="true"] { background:var(--yellow) } .trgroups button[aria-pressed="false"] { opacity:.55 }
+.trgrid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); gap:22px; align-items:start }
+.trfig { display:flex; flex-direction:column; gap:10px; align-items:center } .trfig canvas { width:100%; max-width:380px; aspect-ratio:1; border-radius:18px }
+#trSchema2 { max-width:150px } .trview { margin:0; width:100%; max-width:420px } .trview canvas { height:auto; aspect-ratio:1; max-width:none; border-radius:14px }
+#trCube3 { background:radial-gradient(ellipse at 50% 38%, #fff 0, #d9f1fb 55%, #bfe6f6 100%) }
+.tropts { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px } .tropts .opt { text-align:center; padding:14px 8px }
+.trline { min-height:38px; align-items:center } .trline span.todo { background:none; border:2px dashed #10243a44; color:transparent; min-width:34px }
+.keys { display:grid; grid-template-columns:repeat(9, minmax(0, 1fr)); gap:5px; max-width:460px }
+.keys button { font:500 17px/1 var(--mono); padding:11px 0; border-radius:9px; border:2px solid var(--ink); background:var(--paper); cursor:pointer; box-shadow:0 3px 0 #10243a33 } .keys button:active { transform:translateY(2px); box-shadow:0 1px 0 #10243a33 }
+.keys.bad { animation:shake .25s } @keyframes shake { 25% { transform:translateX(-6px) } 75% { transform:translateX(6px) } }
+.trlist { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-bottom:12px }
+.tritem { display:flex; gap:12px; align-items:center; border:2px solid var(--line); border-radius:14px; padding:10px; background:none; text-align:left; cursor:pointer; min-width:0 } .tritem:hover { background:#fff; border-color:var(--ink) }
+.tritem canvas { width:74px; height:74px; flex:none; border-radius:10px } .tritem b { display:block; font-size:16px } .tritem code { display:block; font:500 14px/1.35 var(--mono); overflow-wrap:anywhere } .tritem small { display:block; color:var(--soft); font-size:12.5px; margin-top:3px } .tritem .alt { color:var(--soft) }
+.tritem > span { min-width:0 } .trhead { grid-column:1 / -1; font-weight:600; letter-spacing:.06em; text-transform:uppercase; font-size:13px; color:#1b4a8a; margin-top:6px }
+@media (max-width:880px) { .trgrid, .trlist { grid-template-columns:minmax(0, 1fr) } .trfig canvas { max-width:260px } .trview { max-width:300px } #trSchema2 { display:none } .choice { grid-template-columns:minmax(0, 1fr) } .modes button { padding:9px 14px } }
