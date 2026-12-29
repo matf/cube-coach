@@ -27,12 +27,13 @@ function pickCase(kind, last) { const pool = Trainer.CASES.filter(c => TRN.group
   let r = Math.random() * list.reduce((a, c) => a + wt(c), 0); for (const c of list) { r -= wt(c); if (r <= 0) return c; } return list[list.length - 1]; }
 
 // ---------- 1 Erkennen ----------
-TRN.nextRec = function () { const r0 = this.rec, c = pickCase(0, this.rec && this.rec.c.id), rot = ['', 'y', "y'", 'y2'][Math.random() * 4 | 0], auf = ['', 'U', "U'", 'U2'][Math.random() * 4 | 0];
+TRN.v3 = { yaw: -34, pitch: 38 }; TRN.vm = { yaw: -34, pitch: 34 };
+TRN.nextRec = function () { this.v3 = { yaw: -34, pitch: 38 }; const r0 = this.rec, c = pickCase(0, this.rec && this.rec.c.id), rot = ['', 'y', "y'", 'y2'][Math.random() * 4 | 0], auf = ['', 'U', "U'", 'U2'][Math.random() * 4 | 0];
   this.rec = { c, cs: caseCube(c, [isOll(c) ? '' : auf, rot].filter(Boolean).join(' ')), t0: performance.now(), done: false }; $('trRecKick').textContent = gname(c.group); $('trRecMsg').hidden = true; $('trRecNext').hidden = true; $('trHold').hidden = true;
   const box = $('trOpts'); box.textContent = ''; for (const o of Trainer.CASES.filter(x => x.group === c.group)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = o.name; b.onclick = () => this.answer(o, b); box.append(b); }
   this.drawRec(); this.recStat(); if (r0) $('trRec').scrollIntoView({ block: 'nearest' }); };
-TRN.drawRec = function () { if (!this.rec) return; const oll = isOll(this.rec.c); $('trSchema').hidden = this.three; $('trCube3').hidden = !this.three; $('trView').textContent = this.three ? 'Als Schema zeigen' : 'Als Würfel zeigen';
-  if (this.three) drawCube($('trCube3'), this.rec.cs, { yaw: -34, pitch: 38, zoom: 1.15, color: cubeColor(oll) }); else drawTop($('trSchema'), this.rec.cs, oll); };
+TRN.drawRec = function () { if (!this.rec) return; const oll = isOll(this.rec.c); $('trSchema').hidden = this.three; $('trCube3').hidden = !this.three; $('trSpinTip').hidden = !this.three; $('trView').textContent = this.three ? 'Als Schema zeigen' : 'Als Würfel zeigen';
+  if (this.three) drawCube($('trCube3'), this.rec.cs, { yaw: this.v3.yaw, pitch: this.v3.pitch, zoom: 1.15, color: cubeColor(oll) }); else drawTop($('trSchema'), this.rec.cs, oll); };
 TRN.answer = function (o, btn) { const r = this.rec; if (r.done) return; const ok = o.id === r.c.id, ms = performance.now() - r.t0, s = tstat(r.c.id), m = $('trRecMsg'); r.done = true; s.rs++; if (ok) { s.rr++; s.rt += ms; this.streak = (this.streak || 0) + 1; } else this.streak = 0; tsave();
   document.querySelectorAll('#trOpts .opt').forEach(b => { b.disabled = true; if (b.textContent === r.c.name) b.classList.add('yes'); }); if (!ok) btn.classList.add('no');
   m.hidden = false; m.className = 'msg ' + (ok ? 'good' : 'bad'); m.textContent = (ok ? 'Richtig in ' + (ms / 1000).toFixed(1).replace('.', ',') + ' s.' : 'Das ist ' + r.c.name + '.') + (r.c.holds.every(h => h.ok) ? ' ' + r.c.hint : ''); this.recStat();
@@ -53,13 +54,13 @@ TRN.recStat = function () { const all = Trainer.CASES.filter(c => TRN.groups.has
 
 // ---------- 2 Züge ----------
 const KEYS = ['R', 'U', 'F', 'D', 'L', 'M', 'r', 'f', 'y'];
-TRN.nextMov = function (c) { c = c || pickCase(1, this.mov && this.mov.c.id); const cands = [c.main].concat(c.alts).map(a => C.seq(a));
+TRN.nextMov = function (c) { this.vm = { yaw: -34, pitch: 34 }; c = c || pickCase(1, this.mov && this.mov.c.id); const cands = [c.main].concat(c.alts).map(a => C.seq(a));
   this.mov = { c, cs: caseCube(c), cands, live: cands.slice(), done: [], errors: 0, hints: 0, shown: false, anim: null, t0: performance.now(), fin: false };
   $('trMovKick').textContent = gname(c.group); $('trMovName').textContent = c.name; $('trMovHint').textContent = c.hint; $('trMovMsg').hidden = true; this.line(); this.drawMov(); this.movStat(); };
 TRN.line = function () { const m = this.mov, box = $('trLine'); box.textContent = ''; for (const x of m.done) { const s = document.createElement('span'); s.className = 'mono'; s.textContent = x; box.append(s); }
   if (!m.fin) { const n = Math.min(...m.live.map(a => a.length)) - m.done.length; for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.className = 'mono todo'; s.textContent = '·'; box.append(s); } } };
 TRN.drawMov = function () { const m = this.mov; if (!m) return; const a = m.anim; let turn = null; if (a) { const f = Math.min(1, (performance.now() - a.t0) / 190), e = f * f * (3 - 2 * f), mv = C.parse(a.m); turn = { a: mv.a, ls: mv.ls, ang: mv.q * Math.PI / 2 * e }; }
-  drawCube($('trCube'), m.cs, { yaw: -34, pitch: 34, turn, color: cubeColor(isOll(m.c)) }); drawTop($('trSchema2'), m.cs, isOll(m.c)); };
+  drawCube($('trCube'), m.cs, { yaw: this.vm.yaw, pitch: this.vm.pitch, turn, color: cubeColor(isOll(m.c)) }); drawTop($('trSchema2'), m.cs, isOll(m.c)); };
 TRN.step = function () { const m = this.mov; this.raf = 0; if (!m || !m.anim) return; if (performance.now() - m.anim.t0 >= 190) { C.turn(m.cs, m.anim.m); m.anim = null; this.drawMov(); if (m.queue && m.queue.length) this.play(m.queue.shift()); return; } this.drawMov(); this.raf = requestAnimationFrame(() => this.step()); };
 TRN.play = function (mv) { const m = this.mov; if (m.anim) { (m.queue ||= []).push(mv); return; } if (REDUCED) { C.turn(m.cs, mv); this.drawMov(); return; } m.anim = { m: mv, t0: performance.now() }; if (!this.raf) this.raf = requestAnimationFrame(() => this.step()); };
 TRN.enter = function (mv, viaHint) { const m = this.mov; if (!m || m.fin) return; const i = m.done.length, next = m.live.filter(a => a[i] === mv);
@@ -99,3 +100,9 @@ addEventListener('keydown', e => { if (document.body.dataset.mode !== 'trainer' 
   const f = KEYS.find(k => k === e.key) || KEYS.find(k => k.toLowerCase() === e.key.toLowerCase() && !/[rf]/i.test(k)); if (!f) return; e.preventDefault();
   // Ein Buchstabe allein zählt erst, wenn kein Strich und keine 2 folgt: kurz warten
   if (m.pend) TRN.enter(m.pend); m.pend = f; clearTimeout(TRN.ktimer); TRN.ktimer = setTimeout(() => { if (TRN.mov === m && m.pend === f) { m.pend = null; TRN.enter(f); } }, 450); });
+
+// Würfel mit dem Finger oder der Maus drehen
+for (const [id, key, draw] of [['trCube3', 'v3', () => TRN.drawRec()], ['trCube', 'vm', () => TRN.drawMov()]]) { const cv = $(id); let last = null;
+  cv.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.classList.add('grab'); });
+  cv.addEventListener('pointermove', e => { if (!last) return; const v = TRN[key], k = 220 / Math.max(160, cv.clientWidth); v.yaw += (e.clientX - last[0]) * k; v.pitch = Math.max(-85, Math.min(85, v.pitch + (e.clientY - last[1]) * k)); last = [e.clientX, e.clientY]; draw(); });
+  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { last = null; cv.classList.remove('grab'); }); }

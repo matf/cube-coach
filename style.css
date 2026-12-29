@@ -157,3 +157,4 @@ footer { font-size:13px; color:var(--soft); text-align:center; margin-top:8px } 
 .trhold button { border:3px solid var(--line); background:none; border-radius:16px; padding:4px; cursor:pointer; line-height:0 } .trhold button:hover:not([disabled]) { border-color:var(--ink) }
 .trhold canvas { width:100%; aspect-ratio:1; border-radius:10px } .trhold button.yes { border-color:#0f8a47; background:#bfe9cf } .trhold button.no { border-color:var(--bad); background:#fde3e3 } .trhold button[disabled] { cursor:default }
 #trHold h3 { margin-top:14px }
+#trCube3, #trCube { touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none } #trCube3.grab, #trCube.grab { cursor:grabbing }
