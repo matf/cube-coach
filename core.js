@@ -210,9 +210,31 @@
     ['pllE', 'ub', 'Ub', 'Hinten ein fertiger Balken. Die vordere Kante gehört nach links.', "M2 U' M U2 M' U' M2", []],
     ['pllE', 'hp', 'H-Perm', 'Kein Balken. Jede Kante gehört auf die gegenüberliegende Seite.', 'M2 U M2 U2 M2 U M2', []],
     ['pllE', 'zp', 'Z-Perm', 'Kein Balken. Die vordere Kante tauscht mit der linken, die hintere mit der rechten.', "M' U M2 U M2 U M' U2 M2 U'", []]];
-  const llGroup = g => LL2.filter(c => c[0] === g).map(c => [c[2], c[4], c[3]]);
+  // Gliederung der 16 Algorithmen: Blöcke [Name, Züge, Baustein?] und ein Merksatz. Bausteine (dritter Wert 1) kommen in mehreren Fällen vor.
+  const SM4 = "R U R' U'", SLEDGE = "R' F R F'";
+  const LLP = {
+    line: [[[null, 'F'], ['Super-Move', SM4, 1], [null, "F'"]], "Rahmen F … F', innen der Super-Move."],
+    angle: [[[null, 'F'], ['Rechte Bewegung', "U R U' R'", 1], [null, "F'"]], 'Wie die Linie, aber innen die Rechte Bewegung: U kommt zuerst.'],
+    dot: [[['Hinweg', "R U' R2 D'"], ['Kern', "r U r'"], ['Rückweg', "D R2 U R'"]], 'Hinweg, Kern, und derselbe Weg rückwärts.'],
+    sune: [[[null, "R U R'"], [null, 'U'], [null, "R U2 R'"]], 'Die rechte Seite geht hoch, runter, hoch, runter. Dazwischen dreht oben: U, U, U2.'],
+    antisune: [[[null, "R' U' R"], [null, "U'"], [null, "R' U2 R"]], 'Sune gespiegelt: Jede Drehung geht in die andere Richtung.'],
+    h: [[['Wie Sune', "R U R' U"], [null, "R U' R' U"], ['Wie Sune', "R U2 R'"]], "Beginnt und endet wie Sune. In der Mitte steht einmal U' statt U."],
+    pi: [[[null, 'R U2'], ['Mitte', "R2 U' R2 U' R2"], [null, 'U2 R']], "Von der Mitte aus symmetrisch: aussen R U2, innen dreimal R2 mit U' dazwischen."],
+    u: [[[null, "R2 D'"], ['Kern', "R U2 R'"], [null, 'D'], ['Kern ohne Strich', 'R U2 R']], "Zweimal fast derselbe Kern, dazwischen D. Am Schluss steht R statt R'."],
+    t: [[['Breiter Super-Move', "r U R' U'", 1], ['Breiter Sledgehammer', "r' F R F'", 1]], 'Super-Move, dann Sledgehammer. Breit heisst: Der erste Zug ist ein kleines r.'],
+    l: [[['Breiter Sledgehammer rückwärts', "F R' F' r", 1], ['Breiter Super-Move rückwärts', "U R U' r'", 1]], 'T rückwärts: zuerst der Sledgehammer, dann der Super-Move, beide von hinten nach vorn.'],
+    adj: [[['Super-Move', SM4, 1], [null, "R' F R2 U' R'"], [null, "U'"], ['Schluss', "R U R' F'"]], "Beginnt mit dem Super-Move. Der Schluss R U R' F' kommt auch bei «Ecken diagonal» vor."],
+    diag: [[[null, "F R U' R' U'"], ['Wie der Schluss bei «nebeneinander»', "R U R' F'"], ['Super-Move', SM4, 1], ['Sledgehammer', SLEDGE, 1]], "Endet mit Super-Move und Sledgehammer. Davor steht R U R' F' wie bei «Ecken nebeneinander»."],
+    ua: [[[null, 'M2 U'], ['Mitte', "M U2 M'"], [null, 'U M2']], "Symmetrisch: aussen M2 und U, innen M U2 M'."],
+    ub: [[[null, "M2 U'"], ['Mitte', "M U2 M'"], [null, "U' M2"]], "Wie Ua, aber oben dreht in die andere Richtung: U' statt U."],
+    hp: [[[null, 'M2 U'], ['Mitte', 'M2 U2 M2'], [null, 'U M2']], 'Symmetrisch und nur halbe Drehungen der Mitte: M2 U, M2 U2 M2, U M2.'],
+    zp: [[[null, "M' U M2 U"], [null, "M2 U M' U2"], [null, "M2 U'"]], "Oben dreht fast immer U, erst gegen Schluss U2 und U'. Die Mitte wechselt: M', M2, M2, M', M2."] };
+  const llParts = id => LLP[id][0], llMemo = id => LLP[id][1];
+  const llText = id => llParts(id).map(([label, mv]) => mv + (label ? ' (' + label + ')' : '')).join(' · ');
+  const llGroups = (id, pre) => { const g = pre ? [{ label: null, n: 1 }] : []; for (const [label, mv, b] of llParts(id)) { const n = seq(mv).length; if (b) g.push({ label, n }); else for (let i = 0; i < n; i++) g.push({ label: null, n: 1 }); } return g; };
+  const llGroup = g => LL2.filter(c => c[0] === g).map(c => [c[2], c[4], c[3], c[1]]);
   const OLL_EDGES = llGroup('ollE'), OLL_CORNERS = llGroup('ollC'), PLL_CORNERS = llGroup('pllC'), PLL_EDGES = llGroup('pllE');
-  function pick(cs, table, test) { for (const [name, alg, hint] of table) for (const u of AUF) { const w = apply(clone(cs), (u + ' ' + alg).trim()); if (test(w)) return { name, hint, pre: u, alg: seq(alg) }; } return null; }
+  function pick(cs, table, test) { for (const [name, alg, hint, id] of table) for (const u of AUF) { const w = apply(clone(cs), (u + ' ' + alg).trim()); if (test(w)) return { name, hint, id, pre: u, alg: seq(alg) }; } return null; }
   const upToAuf = (cs, test) => AUF.some(u => test(u ? turn(clone(cs), u) : cs));
   const cornersOk = cs => { const d = dirs(cs); return cs.filter(c => kind(c.h) === 3).every(c => pieceOk(c, d)); };
 
@@ -244,16 +266,16 @@
     const top = topPieces(cs).map(c => c.id);
     if (step === 'oll') { if (oriented(cs, 2) && oriented(cs, 3)) return { segments: [], note: 'Oben ist schon alles ' + cn(U) + '. Weiter mit PLL.', end: cs };
       if (!oriented(cs, 2)) { const r = pick(cs, OLL_EDGES, w => oriented(w, 2)); if (!r) return { error: 'Diesen Fall erkenne ich nicht. Versuch es mit einem neuen Würfel.' };
-        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 1: ' + r.name, 'Gelbes Kreuz, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '. Danach zeigen alle vier Kanten oben ' + cn(U) + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 2))); apply(cs, moves); }
+        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 1: ' + r.name, 'Gelbes Kreuz, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + llText(r.id) + '. ' + llMemo(r.id) + ' Danach zeigen alle vier Kanten oben ' + cn(U) + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 2))); out[out.length - 1].groups = llGroups(r.id, r.pre); apply(cs, moves); }
       if (!oriented(cs, 3)) { const r = pick(cs, OLL_CORNERS, w => oriented(w, 3) && oriented(w, 2)); if (!r) return { error: 'Diesen Eckenfall erkenne ich nicht. Versuch es mit einem neuen Würfel.' };
-        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 2: ' + r.name, 'Ecken drehen, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '. Danach ist die ganze obere Seite ' + cn(U) + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 3))); apply(cs, moves); }
+        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 2: ' + r.name, 'Ecken drehen, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + llText(r.id) + '. ' + llMemo(r.id) + ' Danach ist die ganze obere Seite ' + cn(U) + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 3))); out[out.length - 1].groups = llGroups(r.id, r.pre); apply(cs, moves); }
       return { segments: out, end: cs }; }
     if (!(oriented(cs, 2) && oriented(cs, 3))) return { error: 'Oben ist noch nicht alles ' + cn(U) + '. Wähle zuerst den Schritt OLL.' };
     if (step === 'pll') {
       if (!upToAuf(cs, cornersOk)) { const r = pick(cs, PLL_CORNERS, w => upToAuf(w, cornersOk)); if (!r) return { error: 'Diesen Eckenfall erkenne ich nicht. Versuch es mit einem neuen Würfel.' };
-        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 1: ' + r.name, 'Ecken an ihren Platz, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 3))); apply(cs, moves); }
+        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 1: ' + r.name, 'Ecken an ihren Platz, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + llText(r.id) + '. ' + llMemo(r.id) + '', moves, top.filter(id => kind(id.split(',').map(Number)) === 3))); out[out.length - 1].groups = llGroups(r.id, r.pre); apply(cs, moves); }
       if (!upToAuf(cs, solved)) { const r = pick(cs, PLL_EDGES, w => upToAuf(w, solved)); if (!r) return { error: 'Diesen Kantenfall erkenne ich nicht. Versuch es mit einem neuen Würfel.' };
-        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 2: ' + r.name, 'Kanten an ihren Platz, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 2))); apply(cs, moves); }
+        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 2: ' + r.name, 'Kanten an ihren Platz, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + llText(r.id) + '. ' + llMemo(r.id) + '', moves, top.filter(id => kind(id.split(',').map(Number)) === 2))); out[out.length - 1].groups = llGroups(r.id, r.pre); apply(cs, moves); }
       if (!solved(cs)) { const u = AUF.find(u => u && solved(turn(clone(cs), u))); if (!u) return { error: 'Nach den Algorithmen ist der Würfel nicht gelöst. Versuch es mit einem neuen Würfel.' }; out.push(seg('Ausrichten', 'Die obere Ebene mit ' + u + ' an ihren Platz drehen. Damit ist der Würfel gelöst.', [u], top)); apply(cs, [u]); }
       return { segments: out, end: cs }; }
     return { error: 'Unbekannter Schritt.' }; }
@@ -423,5 +445,5 @@
 
   root.Cube = { fresh, clone, turn, apply, inv, invMove, seq, parse, ra, rq, dirs, solved, kind, key, VEC, LET, sticker, pieceOk,
     skey, VIEW, scanToStickersAuto, stickersToCube, cubeToStickers, parity,
-    solveCross, solveNextPair, trace, ALL18, solveMethod, inPlace, PLL, LL2, solveStep, crossOk, f2lOk, COLOR };
+    solveCross, solveNextPair, trace, ALL18, solveMethod, inPlace, PLL, LL2, LLP, llText, solveStep, crossOk, f2lOk, COLOR };
 })(typeof window !== 'undefined' ? window : globalThis);

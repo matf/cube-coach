@@ -56,3 +56,8 @@ test('Haltung: Die gezeigte Lage ist richtig, und es stimmt, welche Drehungen de
 test('Z-Perm: vorn tauscht mit links, hinten mit rechts', () => { const cs = start(T.CASES.find(c => c.id === 'zp'));
   const shows = (x, z, k) => cs.find(p => p.p[0] === x && p.p[1] === 1 && p.p[2] === z).f.find(f => String(f.n) === String(C.VEC[k])).k;
   assert.deepEqual([shows(0, 1, 'F'), shows(-1, 0, 'L'), shows(0, -1, 'B'), shows(1, 0, 'R')], ['L', 'F', 'R', 'B']); });
+
+test('Gliederung: Die Blöcke ergeben zusammen genau den Algorithmus, und benannte Bausteine stimmen', () => {
+  const known = { 'Super-Move': "R U R' U'", 'Rechte Bewegung': "U R U' R'", 'Sledgehammer': "R' F R F'", 'Breiter Super-Move': "r U R' U'", 'Breiter Sledgehammer': "r' F R F'" };
+  for (const [, id, , , main] of C.LL2) { const [parts, memo] = C.LLP[id]; assert.equal(parts.map(p => p[1]).join(' '), main, id); assert.ok(memo, id);
+    for (const [label, mv, b] of parts) { if (!b) continue; const back = / rückwärts$/.test(label), base = known[label.replace(/ rückwärts$/, '')]; assert.ok(base, id + ': ' + label); assert.equal(mv, back ? C.inv(base).join(' ') : base, id + ': ' + label); } } });

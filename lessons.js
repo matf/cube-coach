@@ -169,13 +169,14 @@
   const HOLDS = { line: [0, 2], h: [0, 2], zp: [0, 2], dot: [0, 1, 2, 3], diag: [0, 1, 2, 3], hp: [0, 1, 2, 3] }, UQ = ['', 'U', 'U2', "U'"], UW = { U: 'U: Oben im Uhrzeigersinn', "U'": "U': Oben gegen den Uhrzeigersinn", U2: 'U2: Oben eine halbe Drehung' };
   // Letzte Ebene tauschen: Lage so wählen, dass man das Merkmal (Scheinwerfer, Balken) in der Ansicht sieht
   const HU = { adj: 3, ua: 1, ub: 1 }, HV = { adj: { view: [34, 26] } };
+  const llSol = c => root.Cube.LLP[c.id][0].map(([label, mv, b]) => [b ? label : null, mv]), llAlg = c => ({ setup: inv(c.main), sol: llSol(c), parts: root.Cube.LLP[c.id][0], memo: root.Cube.LLP[c.id][1] });
   const llCheck = c => c.group === 'ollE' ? 'ycrossC' : c.group === 'ollC' ? 'oll' : 'solved', llLook = c => c.group[0] === 'o' ? OL : {};
-  const llShow = c => Sh('Fall', c.name, c.hint + ' ' + (EFFECT[c.id] || EFFECT[c.group]), Object.assign({ check: llCheck(c) }, llLook(c), alg(c.main)));
+  const llShow = c => Sh('Fall', c.name, c.hint + ' ' + (EFFECT[c.id] || EFFECT[c.group]), Object.assign({ check: llCheck(c) }, llLook(c), llAlg(c)));
   const llWhich = (c, i, q) => { const grp = LL.filter(x => x.group === c.group && x !== c), wrong = grp.length <= 2 ? grp : [grp[i % grp.length], grp[(i + 2) % grp.length]];
-    return Q('Erkennen', 'Welcher Fall?', q, [[c.name, 1]].concat(wrong.map(x => [x.name, 'Bei ' + x.name + ' gilt: ' + x.hint])).sort((x, y) => x[0] < y[0] ? -1 : 1), c.name + ': ' + c.hint, Object.assign({ spin: 1, check: llCheck(c) }, llLook(c), alg(c.main))); };
+    return Q('Erkennen', 'Welcher Fall?', q, [[c.name, 1]].concat(wrong.map(x => [x.name, 'Bei ' + x.name + ' gilt: ' + x.hint])).sort((x, y) => x[0] < y[0] ? -1 : 1), c.name + ': ' + c.hint, Object.assign({ spin: 1, check: llCheck(c) }, llLook(c), llAlg(c))); };
   const llHold = (c, i) => { const ok = HOLDS[c.id] || [0]; if (ok.length === 4 || c.id === 'zp') return null; const bad = [1, 3, 2].filter(u => !ok.includes(u)), u = HU[c.id] || bad[i % bad.length], fix = (ok[0] - u + 4) % 4, miss = [1, 2, 3].find(t => t !== fix && !ok.includes((u + t) % 4));
     return Q('Halten', c.name + ': Wie halten?', 'Das ist ' + c.name + ', aber er liegt noch nicht richtig. Wie drehst du oben, bevor du loslegst?', [[UW[UQ[fix]], 1], [UW[UQ[miss]], 'Dann liegt der Fall immer noch falsch. ' + c.hint], ['Gar nicht: Gleich loslegen', 'So passt der Algorithmus nicht. ' + c.hint]], c.hint + ' Dann: ' + c.main,
-      Object.assign({ check: llCheck(c) }, llLook(c), HV[c.id], { setup: [inv(c.main), UQ[u]].join(' '), sol: [[null, UQ[fix]], [c.name, c.main]] })); };
+      Object.assign({ check: llCheck(c) }, llLook(c), HV[c.id], llAlg(c), { setup: [inv(c.main), UQ[u]].join(' '), sol: [[null, UQ[fix]]].concat(llSol(c)) })); };
   const llCards = (g, q) => { const cs = LL.filter(c => c.group === g); return cs.map(llShow).concat(cs.map((c, i) => llWhich(c, i, q)), cs.map(llHold).filter(Boolean)); };
   const byId = id => LL.find(c => c.id === id);
   const cfop = [
@@ -212,6 +213,9 @@
     { id: 'oll1', nr: 'O1', tint: '#f6d21c', title: 'OLL 1: Das gelbe Kreuz', sub: 'Linie, Winkel und Punkt', coach: 'oll', cards: [
       Sh('Das Ziel', 'Oben alles gelb', 'Alle gelben Sticker zeigen nach oben. Wo die Teile stehen, ist noch egal.', { lit: 'oll', view: TOP }),
       Sh('Der Plan', 'In zwei Blicken', 'Zuerst drehst du die Kanten: Es entsteht ein gelbes Kreuz. Danach drehst du die Ecken. So brauchst du nur zehn Algorithmen: drei für die Kanten und sieben für die Ecken.', Object.assign({}, OL, alg(byId('line').main))),
+      Sh('Bausteine', 'Der Super-Move', "Viele Algorithmen bestehen aus denselben Bausteinen. Der wichtigste ist der Super-Move: R U R' U'. Wenn du ihn blind kannst, musst du dir bei einem neuen Algorithmus viel weniger merken.", { setup: inv("R U R' U'"), sol: [['Super-Move', "R U R' U'"]], parts: [['Super-Move', "R U R' U'", 1]] }),
+      Sh('Bausteine', 'Die Rechte Bewegung', "Dieselben vier Züge, aber U kommt zuerst: U R U' R'.", { setup: inv("U R U' R'"), sol: [['Rechte Bewegung', "U R U' R'"]], parts: [['Rechte Bewegung', "U R U' R'", 1]] }),
+      Sh('Bausteine', 'Der Sledgehammer', "Der dritte Baustein heisst Sledgehammer: R' F R F'. Er kommt in einigen späteren Fällen vor. Die Blöcke unter dem Text zeigen dir bei jedem Fall, wo ein Baustein steckt.", { setup: inv("R' F R F'"), sol: [['Sledgehammer', "R' F R F'"]], parts: [['Sledgehammer', "R' F R F'", 1]] }),
       Sh('So erkennst du', 'Nur die Kanten zählen', 'Schau oben nur auf die vier Kanten. Zeigen zwei Gelb nach oben, liegt eine Linie oder ein Winkel da. Zeigt keine Gelb, ist es der Punkt. Die Ecken sind noch egal.', Object.assign({ setup: inv(byId('angle').main), spin: 1 }, OL)) ].concat(llCards('ollE', 'Schau nur auf die gelben Kanten oben. Welcher Fall ist das?')) },
     { id: 'oll2', nr: 'O2', tint: '#f6d21c', title: 'OLL 2: Die Ecken', sub: 'Sune, Antisune, H, Pi, U, T und L', coach: 'oll', cards: [
       Sh('Der Plan', 'Sieben Fälle', 'Das gelbe Kreuz liegt. Jetzt drehst du die Ecken, bis oben alles gelb ist. Es gibt genau sieben Fälle, jeder hat einen Namen und einen Algorithmus.', Object.assign({ setup: inv(byId('sune').main), spin: 1 }, OL)),

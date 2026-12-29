@@ -57,8 +57,7 @@ const KEYS = ['R', 'U', 'F', 'D', 'L', 'M', 'r', 'f', 'y'];
 TRN.nextMov = function (c) { this.vm = { yaw: -34, pitch: 34 }; c = c || pickCase(1, this.mov && this.mov.c.id); const cands = [c.main].concat(c.alts).map(a => C.seq(a));
   this.mov = { c, cs: caseCube(c), cands, live: cands.slice(), done: [], errors: 0, hints: 0, shown: false, anim: null, t0: performance.now(), fin: false };
   $('trMovKick').textContent = gname(c.group); $('trMovName').textContent = c.name; $('trMovHint').textContent = c.hint; $('trMovMsg').hidden = true; this.line(); this.drawMov(); this.movStat(); };
-TRN.line = function () { const m = this.mov, box = $('trLine'); box.textContent = ''; for (const x of m.done) { const s = document.createElement('span'); s.className = 'mono'; s.textContent = x; box.append(s); }
-  if (!m.fin) { const n = Math.min(...m.live.map(a => a.length)) - m.done.length; for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.className = 'mono todo'; s.textContent = '·'; box.append(s); } } };
+TRN.line = function () { const m = this.mov, box = $('trLine'), memo = $('trMemo'), all = m.fin || m.shown; box.textContent = ''; box.append(partsStrip(C.LLP[m.c.id][0], all ? null : { done: m.done.length })); memo.textContent = C.LLP[m.c.id][1]; memo.hidden = !all; };
 TRN.drawMov = function () { const m = this.mov; if (!m) return; const a = m.anim; let turn = null; if (a) { const f = Math.min(1, (performance.now() - a.t0) / 190), e = f * f * (3 - 2 * f), mv = C.parse(a.m); turn = { a: mv.a, ls: mv.ls, ang: mv.q * Math.PI / 2 * e }; }
   drawCube($('trCube'), m.cs, { yaw: this.vm.yaw, pitch: this.vm.pitch, turn, color: cubeColor(isOll(m.c)) }); drawTop($('trSchema2'), m.cs, isOll(m.c)); };
 TRN.step = function () { const m = this.mov; this.raf = 0; if (!m || !m.anim) return; if (performance.now() - m.anim.t0 >= 190) { C.turn(m.cs, m.anim.m); m.anim = null; this.drawMov(); if (m.queue && m.queue.length) this.play(m.queue.shift()); return; } this.drawMov(); this.raf = requestAnimationFrame(() => this.step()); };
@@ -77,7 +76,7 @@ TRN.renderAll = function () { const box = $('trList'); box.textContent = '';
   for (const [g, name, sub] of Trainer.GROUPS) { const h = document.createElement('p'); h.className = 'trhead'; h.textContent = name + ' · ' + sub; box.append(h);
     for (const c of Trainer.CASES.filter(x => x.group === g)) { const b = document.createElement('button'), cv = document.createElement('canvas'), t = document.createElement('span'), s = tstat(c.id); b.type = 'button'; b.className = 'tritem';
       const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; t.append(e); };
-      add('b', '', c.name); add('code', '', c.main); for (const a of c.alts) add('code', 'alt', 'oder ' + a);
+      add('b', '', c.name); t.append(partsStrip(C.LLP[c.id][0])); add('p', 'memo', C.LLP[c.id][1]);
       add('small', '', (s.rs ? 'Erkannt: ' + s.rr + ' von ' + s.rs + (s.rr ? ', ' + (s.rt / s.rr / 1000).toFixed(1).replace('.', ',') + ' s' : '') : 'Noch nicht erkannt') + (s.hs ? ' · Haltung: ' + s.hr + ' von ' + s.hs : '') + ' · ' + (s.ms ? 'Züge fehlerfrei: ' + s.mc + ' von ' + s.ms : 'Züge noch nicht geübt'));
       b.append(cv, t); b.onclick = () => { this.tab = 1; this.render(c); }; box.append(b); drawTop(cv, caseCube(c), isOll(c)); } } };
 
@@ -91,8 +90,8 @@ $('trView').onclick = () => { TRN.three = !TRN.three; tsave(); TRN.drawRec(); };
 $('trRecNext').onclick = () => TRN.nextRec();
 $('trMovNext').onclick = () => TRN.nextMov();
 $('trReset').onclick = () => TRN.nextMov(TRN.mov.c);
-$('trHint').onclick = () => { const m = TRN.mov; if (!m || m.fin) return; m.hints++; TRN.enter(m.live[0][m.done.length], true); };
-$('trShow').onclick = () => { const m = TRN.mov; if (!m) return; m.shown = true; TRN.say('', m.c.main + (m.c.alts.length ? '   oder   ' + m.c.alts.join('   oder   ') : '')); };
+$('trHint').onclick = () => { const m = TRN.mov; if (!m || m.fin) return; m.hints++; let end = 0; for (const p of C.LLP[m.c.id][0]) { end += C.seq(p[1]).length; if (end > m.done.length) break; } const alg = m.live[0]; for (let i = m.done.length; i < end && !m.fin; i++) TRN.enter(alg[i], true); };
+$('trShow').onclick = () => { const m = TRN.mov; if (!m) return; m.shown = true; TRN.line(); };
 $('trClear').onclick = () => { TRN.stats = {}; tsave(); TRN.renderAll(); };
 { const k = $('trKeys'); for (const suf of ['', "'", '2']) for (const f of KEYS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = f + suf; b.title = moveText(f + suf); b.onclick = () => TRN.enter(f + suf); k.append(b); } }
 addEventListener('keydown', e => { if (document.body.dataset.mode !== 'trainer' || TRN.tab !== 1 || e.ctrlKey || e.metaKey || e.altKey) return; const m = TRN.mov; if (!m || m.fin) return;

@@ -45,7 +45,7 @@
     <div class="lgrid">
       <div class="view" id="lview"><canvas id="lcube"></canvas><span class="after" id="lafter" hidden>So sieht es danach aus</span><p class="now" id="lnow"></p></div>
       <div class="lside">
-        <p class="kick" id="lkick"></p><h3 id="lhead"></h3><p id="ltext" class="ltext"></p>
+        <p class="kick" id="lkick"></p><h3 id="lhead"></h3><p id="ltext" class="ltext"></p><div id="lparts" hidden></div><p id="lmemo" class="memo" hidden></p>
         <div class="lchips" id="lchips"></div>
         <div id="lquiz"><div class="opts" id="lopts"></div><p class="msg" id="lfb" hidden></p></div>
         <div id="lend" class="row" hidden><button class="btn main" id="toDemo">Am Beispielwürfel üben</button></div>
@@ -75,10 +75,10 @@
       <div class="trfig"><div class="view trview"><canvas id="trCube"></canvas></div><canvas id="trSchema2"></canvas></div>
       <div class="lside">
         <p class="kick" id="trMovKick"></p><h3 id="trMovName"></h3><p class="ltext" id="trMovHint"></p>
-        <div class="lchips trline" id="trLine" aria-live="polite"></div>
+        <div class="trline" id="trLine" aria-live="polite"></div><p id="trMemo" class="memo" hidden></p>
         <div class="keys" id="trKeys" role="group" aria-label="Züge eingeben"></div>
         <p class="msg" id="trMovMsg" hidden></p>
-        <div class="row"><button class="btn" id="trHint">Tipp: nächster Zug</button><button class="btn" id="trShow">Algorithmus zeigen</button><button class="btn" id="trReset">Von vorn</button><button class="btn main" id="trMovNext">Nächster Fall ▶</button></div>
+        <div class="row"><button class="btn" id="trHint">Tipp: nächster Block</button><button class="btn" id="trShow">Algorithmus zeigen</button><button class="btn" id="trReset">Von vorn</button><button class="btn main" id="trMovNext">Nächster Fall ▶</button></div>
         <p class="muted" id="trMovStat"></p>
       </div>
     </div>

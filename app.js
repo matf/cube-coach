@@ -159,3 +159,11 @@ function start() { let saved = null; try { saved = localStorage.getItem(LSKEY); 
   S.method = METHODS.some(m => m.id === saved) ? saved : 'anf'; S.step = method().steps[0].id; renderSteps(); S.map = demoCube(demoSeed()); rebuild(); }
 addEventListener('resize', () => { if (document.body.dataset.mode === 'coach') { renderSteps(); draw(); } });
 if (document.fonts) document.fonts.ready.then(() => { if (S.cube) draw(); });
+
+// ---------- Gegliederter Algorithmus: Blöcke mit Zügen, darunter der Name. Bausteine sind farbig. ----------
+const partKind = label => !label ? '' : /Sledgehammer/.test(label) ? ' sledge' : /Super-Move/.test(label) ? ' super' : /Rechte Bewegung/.test(label) ? ' rechte' : '';
+function partsStrip(parts, fill) { const box = document.createElement('div'); box.className = 'parts'; let i = 0;
+  for (const [label, mv, b] of parts) { const p = document.createElement('span'), row = document.createElement('span'), list = C.seq(mv); p.className = 'part' + (b ? ' block' + partKind(label) : ''); row.className = 'pm'; let open = false;
+    for (const m of list) { const s = document.createElement('code'), shown = !fill || i < fill.done; s.textContent = shown ? m : '·'; if (!shown) { s.className = 'todo'; open = true; } row.append(s); i++; }
+    p.append(row); if (label && !open) { const l = document.createElement('small'); l.textContent = label; p.append(l); } box.append(p); }
+  return box; }

@@ -158,3 +158,11 @@ footer { font-size:13px; color:var(--soft); text-align:center; margin-top:8px } 
 .trhold canvas { width:100%; aspect-ratio:1; border-radius:10px } .trhold button.yes { border-color:#0f8a47; background:#bfe9cf } .trhold button.no { border-color:var(--bad); background:#fde3e3 } .trhold button[disabled] { cursor:default }
 #trHold h3 { margin-top:14px }
 #trCube3, #trCube { touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none } #trCube3.grab, #trCube.grab { cursor:grabbing }
+.parts { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; margin:6px 0 }
+.part { display:inline-flex; flex-direction:column; gap:3px; align-items:center; padding:6px 8px; border-radius:10px; background:#10243a12; border:2px solid transparent; max-width:100% }
+.part .pm { display:flex; flex-wrap:wrap; gap:5px; justify-content:center } .part code { font:500 17px/1 var(--mono); min-width:22px; text-align:center } .part code.todo { color:#10243a55 }
+.part small { font-size:12px; font-weight:600; color:var(--soft); text-align:center; line-height:1.2; max-width:22ch }
+.part.block { border-color:#10243a33 } .part.block small { color:var(--ink) }
+.part.super { background:#f6d21c66; border-color:#c9a800 } .part.sledge { background:#f5821f44; border-color:#c8600a } .part.rechte { background:#1fa85a33; border-color:#0f8a47 }
+.memo { margin:2px 0 6px; font-size:15px; color:#1b4a8a; font-weight:500 } .memo::before { content:'Merke: '; font-weight:700 }
+.tritem .parts { margin:3px 0 } .tritem .part { padding:4px 6px } .tritem .part code { font-size:14px; min-width:16px } .tritem .part small { font-size:11px } .tritem .memo { font-size:12.5px; margin:2px 0 0 }

@@ -30,5 +30,5 @@ test('Lernwege sind vollständig', () => {
   // Beginner CFOP: jeder der 16 Fälle der letzten Ebene hat eine Lernkarte und eine Erkennen-Frage, immer mit dem Hauptalgorithmus der Falltabelle
   const cards = LESSONS.cfop.slice(3).flatMap(l => l.cards);
   for (const [, , name, , main] of C.LL2) { const shown = cards.filter(c => c.title === name && !c.quiz), asked = cards.filter(c => c.quiz && c.quiz.opts.some(o => o.ok && o.label === name));
-    assert.equal(shown.length, 1, name + ': Lernkarte'); assert.equal(shown[0].sol[0][1], main, name); assert.equal(asked.length, 1, name + ': Erkennen-Frage'); assert.equal(asked[0].sol[0][1], main, name); }
+    assert.equal(shown.length, 1, name + ': Lernkarte'); const flat = c => c.sol.map(g => g[1]).join(' '); assert.equal(flat(shown[0]), main, name); assert.ok(shown[0].parts && shown[0].memo, name + ': Gliederung'); assert.equal(asked.length, 1, name + ': Erkennen-Frage'); assert.equal(flat(asked[0]), main, name); }
 });
