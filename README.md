@@ -55,9 +55,21 @@ anywhere; a content security policy forbids it.
 
 ## Develop
 
-No build: serve the folder (`python3 -m http.server`) and open it. Tests: `node --test`.
+No build: serve the folder (`python3 -m http.server`) and open it.
 
-Every push to `main` runs the tests and, if they pass, publishes the site through
+Tests, two suites:
+
+- `node --test` (or `npm test`): cube logic, solvers, lessons, photo reading and the trainer logic. No install needed.
+- `npm run test:e2e`: browser tests with Playwright, the only dependency and a development one.
+  Once: `npm ci` and `npx playwright install chromium`. The tests start their own static server
+  (`python3 -m http.server` on port 8766) and run twice: desktop at 1200 px wide with normal
+  animation, and touch at 360 x 800 with reduced motion. Two of them also turn the page to
+  800 x 360. Time is driven by Playwright's clock, so nothing waits in real time. To use an
+  already installed Chromium, set `CHROME_PATH`. The specs live in `e2e/`, where `node --test`
+  does not look.
+
+Every push to `main` and every pull request runs both suites; on `main` the site is published only
+if both pass. Traces and screenshots of failed browser tests are kept as a workflow artifact. Publishing goes through
 `.github/workflows/pages.yml` (Pages source: GitHub Actions).
 
 The tests solve random cubes with every method and check every lesson card: the shown moves must
@@ -95,6 +107,20 @@ failure can be reproduced.
 | WC-18 overview | | Matrix cell *Antisune, Haltung* starts without a name question; *Punkt, Haltung* is disabled; return to the same scroll position |
 | WC-19 time budget | active time with pause, content of the four budgets | Time running out during a task lets it finish, then *Beenden* or *Weiterüben* |
 | WC-20 series | exactly n confirmed solutions, double tap, failure, no other skill touched | Series of five at 360 x 800 without scrolling, space bar |
+
+| WC-21 new attempt | | B01, B02, B03 |
+| WC-22 pause | U01 | B04, B05 |
+| WC-23 resize and rotation | | B06, B07 |
+| WC-24 open repetitions | U02, U03 | B08 |
+| WC-25 no direct repeats in the mixed round | U04, U05 | |
+| WC-26 one rating everywhere | U06 | B09 |
+| WC-27 feedback and names | U07 | B10 |
+| WC-28 browser tests in CI | | B01 to B12; B11 and B12 cover the overview matrix (WC-18) |
+
+U01 to U07 are in `test/coach3.test.mjs`, B01 to B12 in `e2e/trainer.spec.js`.
+
+Mixed round, fourth pot: it holds every known case of another group, also from a later section
+of the path (someone who started in the middle). Earlier steps only would leave those cases out.
 
 Check by hand at desktop width and at 360 CSS pixels: no horizontal scrolling, touch, keyboard
 with a visible focus ring.

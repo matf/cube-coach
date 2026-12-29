@@ -112,7 +112,7 @@
     if (Array.isArray(old.groups)) { const g = old.groups.filter(x => T.GROUPS.some(y => y[0] === x)); if (g.length) st.sel.groups = g; } if (typeof old.three === 'boolean') st.prefs.three = old.three;
     st.migrated = true; return st; }
   function load(storage) { let st = newStore(), locked = false; try { const raw = storage.getItem(KEY); if (raw) { const d = JSON.parse(raw); if (d && d.v === VERSION) st = Object.assign(st, d, { prefs: Object.assign(st.prefs, d.prefs), path: Object.assign(st.path, d.path), sel: Object.assign(st.sel, d.sel) }); }
-      if (!st.migrated) { const old = storage.getItem(LEGACY); migrate(st, old ? JSON.parse(old) : {}); st.migrated = true; } } catch (e) { locked = true; } return { st, locked }; }
+      if (!st.migrated) { const old = storage.getItem(LEGACY); migrate(st, old ? JSON.parse(old) : {}); st.migrated = true; } carryNorm(st); } catch (e) { locked = true; } return { st, locked }; }
   const save = (storage, st) => { try { storage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; } };
   // Auswahl im freien Training: Gruppen und einzelne Fälle zusammen
   const selected = st => T.CASES.filter(c => st.sel.groups.includes(c.group) || st.sel.cases.includes(c.id)).map(c => c.id);
@@ -147,6 +147,19 @@
   // a: { rec, hold, exec: { res, corrected, extra } }. Langsam und selbstständig («Geschafft») zählt; korrigierter Fehlzug, Hilfe und Fehler zählen nicht.
   function attemptPass(a) { if (a.rec === 'wrong' || a.hold === 'wrong' || a.hold === 'help') return false; const e = a.exec; if (!e) return true; return !e.extra && !e.corrected && (e.res === 'ok' || e.res === 'unsure'); }
   const attemptWhy = a => a.rec === 'wrong' ? 'rec' : a.hold === 'wrong' || a.hold === 'help' ? 'hold' : !a.exec ? '' : a.exec.res === 'wrong' ? 'wrong' : a.exec.extra || a.exec.res === 'help' ? 'help' : a.exec.corrected ? 'corrected' : '';
+  // Gemeinsame fachliche Bewertung für Lernpfad, Tages- und Kurztraining, Einzelrückmeldung und Zusammenfassung (WC-26).
+  // pass: zählt für die Lernstufe. solo: selbstständiger Erfolg (ohne vorgesehene sichtbare Hilfe). streak: darf die Sicherheitsserie erhöhen.
+  function judge(a) { a = a || {}; if (!(a.rec || a.hold || a.exec)) return { rated: false, pass: false, solo: false, streak: false, label: 'none' };
+    const pass = attemptPass(a), why = attemptWhy(a), e = a.exec, slow = !!(e && e.res === 'unsure' && !e.corrected && !e.extra), solo = pass && !a.given;
+    return { rated: true, pass, solo, streak: solo && !slow, label: !pass ? (why === 'corrected' ? 'corrected' : why === 'help' ? 'help' : 'wrong') : a.given ? 'guided' : slow ? 'slow' : 'clean' }; }
+  const WHY = { rec: 'Der Fall war nicht richtig erkannt.', hold: 'Die Haltung stimmte nicht auf Anhieb.', wrong: 'Noch nicht geschafft.', help: 'Mit Hilfe gelöst. Das zählt noch nicht: Versuch es nochmals mit weniger Hilfe.', corrected: 'Ein Zug war falsch und wurde korrigiert. Das zählt als korrigierter Versuch.' };
+  // Rückmeldung zu einem Versuch (WC-27). again: nur wenn heute tatsächlich eine Wiederholung eingeplant ist.
+  function verdict(a, again) { a = a || {}; const why = attemptWhy(a), e = a.exec, tail = again ? ' Wir wiederholen den Fall heute nochmals.' : '';
+    if (!why) return (e && e.res === 'unsure' ? 'Richtig gelöst. Der Durchgang zählt.' : e ? 'Sauber gelöst. Der Durchgang zählt.' : 'Richtig.') + tail;
+    return WHY[why] + (why === 'rec' && e && attemptPass({ exec: e }) ? ' Die Ausführung zählt für sich, der Durchgang aber nicht.' : why === 'rec' || why === 'hold' ? ' Der Durchgang zählt nicht.' : '') + tail; }
+  // Zusammenfassung einer Einheit: Aufgaben zählen einmal, unabhängig von der Zahl ihrer Fähigkeiten
+  function tally(labels) { const n = { tasks: 0, solo: 0, slow: 0, help: 0, wrong: 0 }; for (const l of labels) { if (l === 'none') continue; n.tasks++; if (l === 'clean' || l === 'slow') n.solo++; if (l === 'slow') n.slow++; if (l === 'help' || l === 'corrected' || l === 'guided') n.help++; if (l === 'wrong') n.wrong++; } return n; }
+  const tallyText = n => n.tasks + (n.tasks === 1 ? ' Aufgabe' : ' Aufgaben') + ' bewertet. Selbstständig gelöst: ' + n.solo + (n.slow ? ' (davon noch unsicher: ' + n.slow + ')' : '') + '. Mit Hilfe oder korrigiert: ' + n.help + '. Nicht geschafft: ' + n.wrong + '.';
   // Zielzähler der Mischrunde (WC-14): gehört zur laufenden Einführung und zur gewählten Variante
   function mixState(st) { const c = st.path.cur; if (!c || !c.id) return null; const vid = chosenVariant(st, c.id).id; if (!c.t || c.t.vid !== vid) c.t = { vid, n: 0, gap: true, foreign: 0, last: '' }; return c.t; }
   const mixOthers = st => known(st).filter(id => id !== st.path.cur.id);
@@ -164,8 +177,8 @@
   function mixPots(st) { const c = st.path.cur, kn = mixOthers(st), g = GROUP_OF[c.id], pair = PAIRS.find(p => p.includes(c.id)), partner = pair ? pair.find(x => x !== c.id) : null;
     return { target: [c.id], partner: kn.filter(id => id === partner), step: kn.filter(id => id !== partner && GROUP_OF[id] === g), other: kn.filter(id => id !== partner && GROUP_OF[id] !== g) }; }
   function mixPick(st, rng) { const c = st.path.cur, t = mixState(st), pots = mixPots(st), others = mixOthers(st); if (!others.length || t.foreign >= CFG.mixForeignMax) return c.id;
-    const banned = id => (id === c.id && !t.gap) || (id === t.last && (id !== c.id ? others.length > 1 : true)), list = Object.keys(pots).map(k => [k, pots[k].filter(id => !banned(id))]).filter(p => p[1].length);
-    if (!list.length) return t.gap ? c.id : pickOf(rng, others); const total = list.reduce((a, p) => a + CFG.mixPots[p[0]], 0); let r = rng() * total, pot = list[list.length - 1]; for (const p of list) { r -= CFG.mixPots[p[0]]; if (r < 0) { pot = p; break; } }
+    const banned = id => (id === c.id && !t.gap) || id === t.last, list = Object.keys(pots).map(k => [k, pots[k].filter(id => !banned(id))]).filter(p => p[1].length);
+    if (!list.length) { const alt = others.filter(id => id !== t.last); return alt.length ? pickOf(rng, alt) : t.last === c.id && others.length ? pickOf(rng, others) : c.id; } const total = list.reduce((a, p) => a + CFG.mixPots[p[0]], 0); let r = rng() * total, pot = list[list.length - 1]; for (const p of list) { r -= CFG.mixPots[p[0]]; if (r < 0) { pot = p; break; } }
     const w = id => caseStatus(st, id) === 'sicher' ? 1 : CFG.mixUnsure, sum = pot[1].reduce((a, id) => a + w(id), 0); let q = rng() * sum; for (const id of pot[1]) { q -= w(id); if (q < 0) return id; } return pot[1][pot[1].length - 1]; }
   const examPassed = (st, type) => { st.path.exams[type] = true; const c = st.path.cur; if (c && c.exam === type) st.path.cur = pathFrom(st, 0); };
 
@@ -181,7 +194,7 @@
   function taskKind(st, id) { const sks = caseSkills(st, id).filter(s => s.status !== 'na'), bad = sks.filter(s => s.status === 'unsicher'); return bad.length === 1 && bad[0].kind === 'hold' ? 'hold' : 'full'; }
   function planSession(st, o) { const now = o.now, rng = o.rng, n = o.n || CFG.session, ag = agenda(st, now), tasks = [], seen = new Set();
     const add = (id, kind, why) => { if (tasks.length >= n) return false; tasks.push({ id, kind: kind || taskKind(st, id), why }); seen.add(id); return true; };
-    for (const t of st.carry) add(t.id, t.kind, 'offen'); st.carry = [];
+    carryNorm(st); for (const t of st.carry) { if (tasks.length >= n) break; tasks.push({ id: t.id, kind: t.kind, why: 'offen', carry: true }); seen.add(t.id); }   // Planen verbraucht nichts: erledigt ist erst nach der Bewertung
     for (const d of ag.due) if (!seen.has(d.id)) add(d.id, d.kind === 'hold' ? 'hold' : 'full', 'fällig');
     const cur = ag.next && ag.next.id && known(st).includes(ag.next.id) ? [ag.next.id] : [], cats = [['current', cur], ['unsure', ag.unsure], ['sure', ag.sure]].filter(c => c[1].length), total = cats.reduce((a, c) => a + CFG.mix[c[0]], 0);
     let guard = 0; while (tasks.length < n && cats.length && guard++ < 200) { let r = rng() * total, cat = cats[cats.length - 1]; for (const c of cats) { r -= CFG.mix[c[0]]; if (r <= 0) { cat = c; break; } }
@@ -193,8 +206,18 @@
     const t = i >= 0 ? s.later.splice(i, 1)[0].task : s.q.shift(); if (!t) return null; s.served++; s.cur = t; return t; }
   function sessAnswer(s, task, res) { s.results.push({ id: task.id, kind: task.kind, res }); const again = Object.assign({}, task, { why: 'nochmals' });
     if (res === 'wrong') s.later.push({ task: again, after: s.served + CFG.requeue.wrong }); else if (res === 'help') s.later.push({ task: again, after: s.served + CFG.requeue.help }); else if (res === 'unsure') s.later.push({ task: again, after: Infinity }); }
-  // Am Ende: Was keinen Platz mehr hatte, kommt in die nächste Einheit
-  function sessEnd(st, s) { for (const l of s.later) if (!st.carry.some(c => c.id === l.task.id && c.kind === l.task.kind)) st.carry.push({ id: l.task.id, kind: l.task.kind }); s.later = []; const n = s.results.length, ok = s.results.filter(r => r.res === 'ok').length; return { n, ok, weak: [...new Set(s.results.filter(r => r.res !== 'ok').map(r => r.id))] }; }
+  // Ist für diese Aufgabe in der laufenden Einheit noch eine Wiederholung eingeplant und hat sie Platz?
+  function sessRepeats(s, task) { const c = { q: s.q.slice(), later: s.later.map(l => ({ task: l.task, after: l.after })), served: s.served, max: s.max, results: [], cur: null }; let t; while ((t = sessNext(c))) if (t.why === 'nochmals' && t.id === task.id && t.kind === task.kind) return true; return false; }
+  // Offene Wiederholungen (WC-24): Fall und Fähigkeit, bei Ausführungen auch Variante und Modus
+  const carryKey = e => [e.id, e.kind, e.vid || '', e.mode || ''].join('|');
+  function carryNorm(st) { const seen = new Set(), out = []; for (const e of st.carry || []) { if (!e || !byId(e.id)) continue; const kind = ['rec', 'hold', 'exec', 'full'].includes(e.kind) ? e.kind : 'full', o = { id: e.id, kind };
+      if (kind === 'exec' || kind === 'full') { o.vid = e.vid || chosenVariant(st, e.id).id; o.mode = e.mode || st.prefs.mode; } const k = carryKey(o); if (!seen.has(k)) { seen.add(k); out.push(o); } } st.carry = out; return out; }
+  function carryAdd(st, t) { st.carry = (st.carry || []).concat([{ id: t.id, kind: t.kind, vid: t.vid, mode: t.mode }]); return carryNorm(st); }
+  // Nach einer tatsächlichen Bewertung: t = { id, vid, mode, rated: { rec, hold, exec } }. Eine Erkennungsfrage erledigt keine offene Ausführung.
+  function carrySettle(st, t) { const r = t.rated || {}, fits = e => (!e.vid || e.vid === t.vid) && (!e.mode || e.mode === t.mode); carryNorm(st);
+    st.carry = st.carry.filter(e => !(e.id === t.id && (e.kind === 'rec' ? !!r.rec : e.kind === 'hold' ? !!r.hold : e.kind === 'exec' ? !!r.exec && fits(e) : !!r.rec && !!r.exec && fits(e)))); return st.carry; }
+  // Am Ende: Vorgemerktes ohne Platz kommt in die nächste Einheit. Ungespielte Zufallsaufgaben nicht.
+  function sessEnd(st, s) { for (const l of s.later) carryAdd(st, { id: l.task.id, kind: l.task.kind === 'full' || !l.task.kind ? 'full' : l.task.kind }); s.later = []; const n = s.results.length, ok = s.results.filter(r => r.res === 'ok').length; return { n, ok, weak: [...new Set(s.results.filter(r => r.res !== 'ok').map(r => r.id))] }; }
 
   // ---------- Verwechslungen (WC-09) ----------
   const pairOf = (a, b) => PAIRS.find(p => p.includes(a) && p.includes(b) && a !== b);
@@ -204,16 +227,23 @@
   const confusionSeen = (st, pair) => { st.conf[pair.join('+')] = st.seq; };
 
   // ---------- Kurztraining nach Zeit (WC-19): aktive Zeit, Uhr wird übergeben ----------
-  const budgetNew = (min, now) => ({ min, ms: min * 60000, used: 0, t0: now, on: true });
-  const budgetPause = (b, now) => { if (b.on) { b.used += Math.max(0, now - b.t0); b.on = false; } };
-  const budgetResume = (b, now) => { if (!b.on) { b.t0 = now; b.on = true; } };
-  const budgetLeft = (b, now) => Math.max(0, b.ms - b.used - (b.on ? Math.max(0, now - b.t0) : 0));
+  // Stoppuhr für aktive Zeit. Mehrere Pausengründe (manuell, Seite verdeckt, anderer Bereich) überlappen, ohne doppelt zu zählen.
+  const swNew = now => ({ acc: 0, t0: now, holds: [] });
+  const swHold = (w, reason, now) => { if (w.holds.includes(reason)) return; if (!w.holds.length) w.acc += Math.max(0, now - w.t0); w.holds.push(reason); };
+  const swRelease = (w, reason, now) => { const i = w.holds.indexOf(reason); if (i < 0) return; w.holds.splice(i, 1); if (!w.holds.length) w.t0 = now; };
+  const swRead = (w, now) => w.acc + (w.holds.length ? 0 : Math.max(0, now - w.t0));
+  const budgetNew = (min, now) => ({ min, ms: min * 60000, sw: swNew(now) });
+  const budgetPause = (b, now, reason) => swHold(b.sw, reason || 'manual', now);
+  const budgetResume = (b, now, reason) => swRelease(b.sw, reason || 'manual', now);
+  const budgetLeft = (b, now) => Math.max(0, b.ms - swRead(b.sw, now));
+  const budgetRunning = b => !b.sw.holds.length;
   // Inhalt je Zeitbudget. Ohne bekannte Fälle führt jede Einheit zum ersten Lernfall.
   function budgetPlan(st, min, o) { const kn = known(st), n = CFG.budgetTasks[min] || CFG.session, rng = o.rng; if (!kn.length) return { lesson: true, tasks: [], thenLesson: false };
     const cycle = make => { const out = []; let last = null, guard = 0; while (out.length < n && guard++ < 500) { const t = make(last); if (!t) break; if (t.id === last && kn.length > 1) continue; out.push(t); last = t.id; } return out; };
-    if (min <= 2) { const w = id => statusOf(st.skills[skillKey(id, 'rec')]) === 'sicher' ? 1 : CFG.mixUnsure; return { tasks: cycle(() => { let r = rng() * kn.reduce((a, id) => a + w(id), 0); for (const id of kn) { r -= w(id); if (r < 0) return { id, kind: 'rec', why: 'erkennen' }; } return { id: kn[0], kind: 'rec' }; }), thenLesson: false }; }
+    carryNorm(st); const open = kinds => st.carry.filter(e => kinds.includes(e.kind)).map(e => ({ id: e.id, kind: e.kind, why: 'offen', carry: true }));
+    if (min <= 2) { const w = id => statusOf(st.skills[skillKey(id, 'rec')]) === 'sicher' ? 1 : CFG.mixUnsure; return { tasks: open(['rec']).concat(cycle(() => { let r = rng() * kn.reduce((a, id) => a + w(id), 0); for (const id of kn) { r -= w(id); if (r < 0) return { id, kind: 'rec', why: 'erkennen' }; } return { id: kn[0], kind: 'rec' }; })).slice(0, n), thenLesson: false }; }
     if (min <= 5) { const day = dayOf(o.now), list = []; for (const id of kn) for (const s of caseSkills(st, id)) { if (s.status === 'na') continue; const r = st.skills[s.key], due = r && r.n && r.due && r.due <= day; if (due || s.status === 'unsicher' || s.status === 'arbeit') list.push({ id, kind: s.kind, why: due ? 'fällig' : 'unsicher' }); }
-      if (list.length) { let i = 0; const order = list.slice().sort((a, b) => (a.why === 'fällig' ? 0 : 1) - (b.why === 'fällig' ? 0 : 1)); return { tasks: order.concat(cycle(() => order[i++ % order.length])).slice(0, n), thenLesson: false }; } }
+      if (list.length) { let i = 0; const order = list.slice().sort((a, b) => (a.why === 'fällig' ? 0 : 1) - (b.why === 'fällig' ? 0 : 1)); return { tasks: open(['rec', 'hold', 'exec', 'full']).concat(order, cycle(() => order[i++ % order.length])).slice(0, n), thenLesson: false }; } }
     const all = T.CASES.every(c => st.path.intro[c.id]); return { tasks: planSession(st, { now: o.now, rng, n: min >= 15 && all ? CFG.budgetTasks[10] + CFG.budgetTasks[15] : n }), thenLesson: min >= 15 && !!(st.path.cur && st.path.cur.id) }; }
 
   // ---------- Serien am eigenen Würfel (WC-20): Übungsvolumen, keine Erfolge für Erkennen oder Haltung ----------
@@ -225,5 +255,5 @@
 
   root.Coach = { CFG, UQ, rot, byId, GROUP_OF, works, stateKey, variants, variant, prepOf, startOf, holdsOf, STEPS, STEP_NAME, stepOf, classify, validTurns, rngFrom, pickOf, dayOf, addDays, isolated, randomLL, solveLL, prepsFor, generate,
     EXAMS, examNew, examCheck, features, holdWhy, diffMarks, topStickers, KEY, LEGACY, newStore, skillKey, record, STATUS, statusOf, chosenVariant, caseSkills, caseStatus, migrate, load, save, selected,
-    PATH, STAGES, ORDER, known, pathStart, pathBegin, pathSkip, pathOpen, pathFrom, recallView, pathPass, examPassed, attemptPass, attemptWhy, mixState, mixOthers, mixPots, mixPick, budgetNew, budgetPause, budgetResume, budgetLeft, budgetPlan, drillNew, drillAct, drillLevel, drillCount, agenda, taskKind, planSession, sessNew, sessNext, sessAnswer, sessEnd, PAIRS, pairOf, confusionDue, confusionSeen };
+    PATH, STAGES, ORDER, known, pathStart, pathBegin, pathSkip, pathOpen, pathFrom, recallView, pathPass, examPassed, attemptPass, attemptWhy, judge, verdict, tally, tallyText, swNew, swHold, swRelease, swRead, budgetRunning, carryKey, carryNorm, carryAdd, carrySettle, sessRepeats, mixState, mixOthers, mixPots, mixPick, budgetNew, budgetPause, budgetResume, budgetLeft, budgetPlan, drillNew, drillAct, drillLevel, drillCount, agenda, taskKind, planSession, sessNew, sessNext, sessAnswer, sessEnd, PAIRS, pairOf, confusionDue, confusionSeen };
 })(typeof window !== 'undefined' ? window : globalThis);

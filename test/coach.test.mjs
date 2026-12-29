@@ -103,16 +103,16 @@ test('WC-08: Planung: Fälliges zuerst, Gewichte verteilen sich um, ein Kandidat
 });
 
 test('WC-08: Ablauf: Falsches nach zwei, Geholfenes nach fünf Aufgaben, Unsicheres am Schluss, Rest wird übertragen', () => {
-  const tasks = 'abcdefghij'.split('').map(id => ({ id, kind: 'full' })), s = K.sessNew(tasks, 10), order = [];
-  let t = K.sessNext(s); order.push(t.id); K.sessAnswer(s, t, 'wrong');                 // a falsch
-  t = K.sessNext(s); order.push(t.id); K.sessAnswer(s, t, 'help');                        // b mit Hilfe
-  t = K.sessNext(s); order.push(t.id); K.sessAnswer(s, t, 'unsure');                      // c unsicher
-  while ((t = K.sessNext(s))) { order.push(t.id); K.sessAnswer(s, t, 'ok'); }
+  const ids = T.CASES.slice(0, 10).map(c => c.id), L = id => 'abcdefghij'[ids.indexOf(id)], tasks = ids.map(id => ({ id, kind: 'full' })), s = K.sessNew(tasks, 10), order = [];
+  let t = K.sessNext(s); order.push(L(t.id)); K.sessAnswer(s, t, 'wrong');                 // a falsch
+  t = K.sessNext(s); order.push(L(t.id)); K.sessAnswer(s, t, 'help');                        // b mit Hilfe
+  t = K.sessNext(s); order.push(L(t.id)); K.sessAnswer(s, t, 'unsure');                      // c unsicher
+  while ((t = K.sessNext(s))) { order.push(L(t.id)); K.sessAnswer(s, t, 'ok'); }
   assert.equal(order.join(''), 'abcadefbgh', 'a nach zwei anderen, b nach fünf anderen'); assert.equal(order.length, 10);
-  const st = K.newStore(), end = K.sessEnd(st, s); assert.deepEqual(st.carry, [{ id: 'c', kind: 'full' }], 'kein Platz mehr: nächste Einheit'); assert.equal(end.n, 10);
-  const next = K.newStore(); next.carry = st.carry.slice(); next.path.intro.c = true; assert.equal(K.planSession(next, { now: D1, rng: K.rngFrom(1) })[0].why, 'offen');
+  const st = K.newStore(), end = K.sessEnd(st, s); assert.deepEqual(st.carry.map(e => e.id + '/' + e.kind), [ids[2] + '/full'], 'kein Platz mehr: nächste Einheit'); assert.equal(end.n, 10);
+  const next = K.newStore(); next.carry = st.carry.slice(); next.path.intro[ids[2]] = true; assert.equal(K.planSession(next, { now: D1, rng: K.rngFrom(1) })[0].why, 'offen');
   // Zu wenige Zwischenaufgaben: frühere Wiederholung statt Stillstand
-  const s2 = K.sessNew([{ id: 'x', kind: 'full' }], 4); t = K.sessNext(s2); K.sessAnswer(s2, t, 'wrong'); t = K.sessNext(s2); assert.equal(t.id, 'x'); K.sessAnswer(s2, t, 'ok'); assert.equal(K.sessNext(s2), null);
+  const s2 = K.sessNew([{ id: 'sune', kind: 'full' }], 4); t = K.sessNext(s2); K.sessAnswer(s2, t, 'wrong'); t = K.sessNext(s2); assert.equal(t.id, 'sune'); K.sessAnswer(s2, t, 'ok'); assert.equal(K.sessNext(s2), null);
   // Doppelte Wertung: jede Antwort steht genau einmal im Ergebnis
   assert.equal(s.results.length, 10);
 });

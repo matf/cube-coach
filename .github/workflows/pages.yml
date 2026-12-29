@@ -1,8 +1,9 @@
-name: Publish to GitHub Pages
+name: Test and publish to GitHub Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,8 +25,33 @@ jobs:
           node-version: 22
       - run: node --test
 
+  # Browser tests B01 to B12 against a local static server. Browsers and dev dependencies exist only in this job.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Keep traces and screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failures
+          path: |
+            e2e-results
+            e2e-report
+          retention-days: 14
+
+  # Only on main, and only when both test jobs passed. The site is an explicit list of files: no tests, reports or node_modules.
   build:
-    needs: test
+    needs: [test, e2e]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

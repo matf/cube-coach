@@ -1,0 +1,12 @@
+{
+  "name": "cube-coach",
+  "private": true,
+  "description": "Würfel-Coach: static page. The only dependency is Playwright, for the browser tests.",
+  "scripts": {
+    "test": "node --test",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
