@@ -137,7 +137,7 @@ test('WC-04/WC-05: Lernpfad: Einstieg, Überspringen ohne Erfolge, fünf Stufen,
   for (let i = 0; i < 4; i++) K.pathPass(st, true); assert.equal(st.path.cur.level, 4); assert.equal(st.path.cur.stage, 3); K.pathPass(st, true); K.pathPass(st, true); assert.equal(st.path.cur.stage, 4, 'zwei vollständige Abrufe ohne Hilfe');
   // Fortsetzen nach Neuladen: Abschnitt, Fall, Stufe und Würfelmodus
   st.prefs.mode = 'phys'; const box = mem(); K.save(box, st); const back = K.load(box).st; assert.deepEqual(back.path.cur, st.path.cur); assert.equal(back.prefs.mode, 'phys'); assert.equal(back.path.cur.sec, 'ollC1');
-  K.pathPass(st, true); K.pathPass(st, true); assert.equal(st.path.cur.stage, 5); K.pathPass(st, true); K.pathPass(st, true); assert.equal(st.path.cur.id, 'antisune'); assert.ok(st.path.intro.sune);
+  K.pathPass(st, true); K.pathPass(st, true); assert.equal(st.path.cur.stage, 5); K.pathPass(st, true); K.pathPass(st, { id: 'line', ok: true }); K.pathPass(st, true); assert.equal(st.path.cur.id, 'antisune'); assert.ok(st.path.intro.sune);
   // Allererste Einführung ohne zweiten bekannten Fall: Stufe 5 entfällt
   const fresh = K.newStore(); K.pathStart(fresh, false); assert.equal(fresh.path.cur.id, 'line'); K.pathPass(fresh, true); K.pathPass(fresh, true); K.pathPass(fresh, true); for (let i = 0; i < 6; i++) K.pathPass(fresh, true); K.pathPass(fresh, true); K.pathPass(fresh, true); assert.equal(fresh.path.cur.id, 'angle');
   // «Hier beginnen», «Kenne ich schon», Lektion erneut öffnen, Prüfungen

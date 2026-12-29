@@ -25,6 +25,8 @@ page with no build step, no dependencies and no server. The interface is in Germ
     then enter the moves or turn them on your own cube from a shown setup.
   - *Alle Fälle*: the reference list, with a direct start per case and a choice of algorithm
     variant for four cases.
+  - Short sessions by available time (2, 5, 10 or 15 minutes), an overview matrix of all 16 cases
+    by skill, and repetition series on your own cube for muscle memory.
   - Progress is kept per skill (recognise, hold, execute) and per variant and input mode.
 - **Eigener Würfel** (your own cube, in practice mode): take two photos of the cube over a corner,
   so that together they show all six sides. Drag seven points onto the cube's corners, check the
@@ -84,6 +86,15 @@ failure can be reproduced.
 | WC-10 realistic tasks | every step and case, verified setups, fallback when generation fails | |
 | WC-11 exams | skipped steps, AUF, first failing step, other algorithms accepted | Whole last layer with a skipped step and a final U turn |
 | WC-12 variants | blocks equal the sequence, own start orientation, case identity | Switch Ua to *Nur R und U* in *Alle Fälle* and practise it |
+
+| WC-13 rating | `test/coach2.test.mjs`: slow independent success counts, corrected slip and help do not, reading along never raises the streak | Six «Geschafft» runs on the own cube move Sune from full hint to stage 4 |
+| WC-14 stage 5 | target counter, gap between counted target runs, reload, variant change, first case | Antisune in stage 5: Sune successes show 0 of 2; reload at 1 of 2 |
+| WC-15 own cube | hiding follows the block count of the active variant | The strip shows `?` per hidden move; *Nächster Block* blocks the two best ratings |
+| WC-16 mixed round | the Pi example with a controlled random source, empty pots, first case | A Pi round with a cross case continues the Pi lesson |
+| WC-17 names | names and ids | *Ecken nebeneinander (T-Perm)*, *T (OLL)* in lists and answers |
+| WC-18 overview | | Matrix cell *Antisune, Haltung* starts without a name question; *Punkt, Haltung* is disabled; return to the same scroll position |
+| WC-19 time budget | active time with pause, content of the four budgets | Time running out during a task lets it finish, then *Beenden* or *Weiterüben* |
+| WC-20 series | exactly n confirmed solutions, double tap, failure, no other skill touched | Series of five at 360 x 800 without scrolling, space bar |
 
 Check by hand at desktop width and at 360 CSS pixels: no horizontal scrolling, touch, keyboard
 with a visible focus ring.
