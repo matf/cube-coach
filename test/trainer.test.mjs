@@ -47,3 +47,12 @@ test('PLL: Scheinwerfer und Balken passen zu den Merkhilfen', () => {
   for (const id of ['ua', 'ub', 'hp', 'zp']) assert.equal(count(id, lights), 4, id);
   { const cs = start(T.CASES.find(c => c.id === 'adj')); assert.ok(lights(side(cs, 'L')), 'Scheinwerfer links'); }
   for (const id of ['ua', 'ub']) { const cs = start(T.CASES.find(c => c.id === id)); assert.ok(bar(side(cs, 'B')), id + ': Balken hinten'); } });
+
+test('Haltung: Die gezeigte Lage ist richtig, und es stimmt, welche Drehungen der oberen Ebene auch gehen', () => {
+  const want = { line: 2, angle: 1, dot: 4, sune: 1, antisune: 1, h: 2, pi: 1, u: 1, t: 1, l: 1, adj: 1, diag: 4, ua: 1, ub: 1, hp: 4, zp: 2 };
+  for (const c of T.CASES) { assert.ok(c.holds[0].ok, c.id); assert.equal(c.holds.filter(h => h.ok).length, want[c.id], c.id);
+    for (const h of c.holds) { const w = C.apply(C.apply(start(c), h.u), c.main); assert.equal(T.lower(w) && T.GOAL[c.group](w), h.ok, c.id + ' ' + h.u); } } });
+
+test('Z-Perm: vorn tauscht mit links, hinten mit rechts', () => { const cs = start(T.CASES.find(c => c.id === 'zp'));
+  const shows = (x, z, k) => cs.find(p => p.p[0] === x && p.p[1] === 1 && p.p[2] === z).f.find(f => String(f.n) === String(C.VEC[k])).k;
+  assert.deepEqual([shows(0, 1, 'F'), shows(-1, 0, 'L'), shows(0, -1, 'B'), shows(1, 0, 'R')], ['L', 'F', 'R', 'B']); });

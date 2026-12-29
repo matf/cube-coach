@@ -2,10 +2,11 @@
 'use strict';
 const TKEY = 'wuerfelcoach.trainer';
 const TRN = { tab: 0, groups: new Set(Trainer.GROUPS.map(g => g[0])), stats: {}, three: false, rec: null, mov: null, raf: 0,
-  open() { this.render(); }, redraw() { if (this.tab === 0) this.drawRec(); if (this.tab === 1) this.drawMov(); if (this.tab === 2) this.renderAll(); } };
+  open() { this.render(); }, redraw() { if (this.tab === 0) { this.drawRec(); if (this.rec && this.rec.holdOpts && !$('trHold').hidden) [...$('trHoldOpts').children].forEach((b, i) => drawTop(b.firstChild, this.rec.holdOpts[i].cs, isOll(this.rec.c))); } if (this.tab === 1) this.drawMov(); if (this.tab === 2) this.renderAll(); } };
 try { const d = JSON.parse(localStorage.getItem(TKEY) || '{}'); TRN.stats = d.stats || {}; if (Array.isArray(d.groups) && d.groups.length) TRN.groups = new Set(d.groups.filter(g => Trainer.GROUPS.some(x => x[0] === g))); TRN.three = !!d.three; } catch (e) {}
 const tsave = () => { try { localStorage.setItem(TKEY, JSON.stringify({ stats: TRN.stats, groups: [...TRN.groups], three: TRN.three })); } catch (e) {} };
-const tstat = id => TRN.stats[id] ||= { rs: 0, rr: 0, rt: 0, ms: 0, mc: 0 };
+const tstat = id => { const s = TRN.stats[id] ||= { rs: 0, rr: 0, rt: 0, ms: 0, mc: 0 }; s.hs ||= 0; s.hr ||= 0; return s; };
+const topKey = (cs, oll) => cs.filter(q => q.p[1] === 1).map(q => q.p[0] + ',' + q.p[2] + ':' + q.f.filter(f => f.k).map(f => f.n.join('') + (oll ? f.k === 'U' : f.k)).sort().join('/')).sort().join(' ');
 const gname = g => Trainer.GROUPS.find(x => x[0] === g)[1], isOll = c => c.group[0] === 'o';
 
 // ---------- Schema von oben: die obere Seite und rundherum die Seitenfarben der oberen Ebene ----------
@@ -26,16 +27,27 @@ function pickCase(kind, last) { const pool = Trainer.CASES.filter(c => TRN.group
   let r = Math.random() * list.reduce((a, c) => a + wt(c), 0); for (const c of list) { r -= wt(c); if (r <= 0) return c; } return list[list.length - 1]; }
 
 // ---------- 1 Erkennen ----------
-TRN.nextRec = function () { const c = pickCase(0, this.rec && this.rec.c.id), rot = ['', 'y', "y'", 'y2'][Math.random() * 4 | 0], auf = ['', 'U', "U'", 'U2'][Math.random() * 4 | 0];
-  this.rec = { c, cs: caseCube(c, [isOll(c) ? '' : auf, rot].filter(Boolean).join(' ')), t0: performance.now(), done: false }; $('trRecKick').textContent = gname(c.group); $('trRecMsg').hidden = true; $('trRecNext').hidden = true;
+TRN.nextRec = function () { const r0 = this.rec, c = pickCase(0, this.rec && this.rec.c.id), rot = ['', 'y', "y'", 'y2'][Math.random() * 4 | 0], auf = ['', 'U', "U'", 'U2'][Math.random() * 4 | 0];
+  this.rec = { c, cs: caseCube(c, [isOll(c) ? '' : auf, rot].filter(Boolean).join(' ')), t0: performance.now(), done: false }; $('trRecKick').textContent = gname(c.group); $('trRecMsg').hidden = true; $('trRecNext').hidden = true; $('trHold').hidden = true;
   const box = $('trOpts'); box.textContent = ''; for (const o of Trainer.CASES.filter(x => x.group === c.group)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = o.name; b.onclick = () => this.answer(o, b); box.append(b); }
-  this.drawRec(); this.recStat(); };
+  this.drawRec(); this.recStat(); if (r0) $('trRec').scrollIntoView({ block: 'nearest' }); };
 TRN.drawRec = function () { if (!this.rec) return; const oll = isOll(this.rec.c); $('trSchema').hidden = this.three; $('trCube3').hidden = !this.three; $('trView').textContent = this.three ? 'Als Schema zeigen' : 'Als Würfel zeigen';
   if (this.three) drawCube($('trCube3'), this.rec.cs, { yaw: -34, pitch: 38, zoom: 1.15, color: cubeColor(oll) }); else drawTop($('trSchema'), this.rec.cs, oll); };
 TRN.answer = function (o, btn) { const r = this.rec; if (r.done) return; const ok = o.id === r.c.id, ms = performance.now() - r.t0, s = tstat(r.c.id), m = $('trRecMsg'); r.done = true; s.rs++; if (ok) { s.rr++; s.rt += ms; this.streak = (this.streak || 0) + 1; } else this.streak = 0; tsave();
   document.querySelectorAll('#trOpts .opt').forEach(b => { b.disabled = true; if (b.textContent === r.c.name) b.classList.add('yes'); }); if (!ok) btn.classList.add('no');
-  m.hidden = false; m.className = 'msg ' + (ok ? 'good' : 'bad'); m.textContent = (ok ? 'Richtig in ' + (ms / 1000).toFixed(1).replace('.', ',') + ' s. ' : 'Das ist ' + r.c.name + '. ') + r.c.hint; this.recStat();
+  m.hidden = false; m.className = 'msg ' + (ok ? 'good' : 'bad'); m.textContent = (ok ? 'Richtig in ' + (ms / 1000).toFixed(1).replace('.', ',') + ' s.' : 'Das ist ' + r.c.name + '.') + (r.c.holds.every(h => h.ok) ? ' ' + r.c.hint : ''); this.recStat();
+  r.nameOk = ok; if (this.askHold()) return;
   if (ok) this.timer = setTimeout(() => { if (this.tab === 0 && this.rec === r) this.nextRec(); }, 1100); else $('trRecNext').hidden = false; };
+// Zweite Frage: Aus welcher Lage startest du? Gleich aussehende Lagen zählen als eine; sind alle richtig, entfällt die Frage.
+TRN.askHold = function () { const r = this.rec, c = r.c, oll = isOll(c), seen = new Map();
+  for (const h of c.holds) { const cs = caseCube(c, h.u), k = topKey(cs, oll); if (!seen.has(k)) seen.set(k, { cs, ok: h.ok }); }
+  const opts = [...seen.values()]; if (opts.every(o => o.ok)) return false; opts.sort(() => Math.random() - .5);
+  const box = $('trHoldOpts'); box.textContent = ''; $('trHoldMsg').hidden = true; $('trHold').hidden = false;
+  for (const o of opts) { const b = document.createElement('button'), cv = document.createElement('canvas'); b.type = 'button'; b.setAttribute('aria-label', 'Lage'); b.append(cv); box.append(b); drawTop(cv, o.cs, oll);
+    b.onclick = () => { const s = tstat(c.id), m = $('trHoldMsg'); s.hs++; if (o.ok) s.hr++; tsave(); [...box.children].forEach((x, i) => { x.disabled = true; if (opts[i].ok) x.classList.add('yes'); }); if (!o.ok) b.classList.add('no');
+      m.hidden = false; m.className = 'msg ' + (o.ok ? 'good' : 'bad'); m.textContent = (o.ok ? 'Genau so. ' : 'So nicht. ') + c.hint;
+      if (o.ok && r.nameOk) this.timer = setTimeout(() => { if (this.tab === 0 && this.rec === r) this.nextRec(); }, 1300); else $('trRecNext').hidden = false; }; }
+  r.holdOpts = opts; $('trHold').scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' }); return true; };
 TRN.recStat = function () { const all = Trainer.CASES.filter(c => TRN.groups.has(c.group)).map(c => tstat(c.id)), n = all.reduce((a, s) => a + s.rs, 0), r = all.reduce((a, s) => a + s.rr, 0), t = all.reduce((a, s) => a + s.rt, 0);
   $('trRecStat').textContent = n ? 'Serie: ' + (this.streak || 0) + ' · Richtig: ' + r + ' von ' + n + (r ? ' · Im Schnitt ' + (t / r / 1000).toFixed(1).replace('.', ',') + ' s' : '') : 'Tippe auf den Namen des Falls. Die Lage wechselt jedes Mal.'; };
 
@@ -65,7 +77,7 @@ TRN.renderAll = function () { const box = $('trList'); box.textContent = '';
     for (const c of Trainer.CASES.filter(x => x.group === g)) { const b = document.createElement('button'), cv = document.createElement('canvas'), t = document.createElement('span'), s = tstat(c.id); b.type = 'button'; b.className = 'tritem';
       const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; t.append(e); };
       add('b', '', c.name); add('code', '', c.main); for (const a of c.alts) add('code', 'alt', 'oder ' + a);
-      add('small', '', (s.rs ? 'Erkannt: ' + s.rr + ' von ' + s.rs + (s.rr ? ', ' + (s.rt / s.rr / 1000).toFixed(1).replace('.', ',') + ' s' : '') : 'Noch nicht erkannt') + ' · ' + (s.ms ? 'Züge fehlerfrei: ' + s.mc + ' von ' + s.ms : 'Züge noch nicht geübt'));
+      add('small', '', (s.rs ? 'Erkannt: ' + s.rr + ' von ' + s.rs + (s.rr ? ', ' + (s.rt / s.rr / 1000).toFixed(1).replace('.', ',') + ' s' : '') : 'Noch nicht erkannt') + (s.hs ? ' · Haltung: ' + s.hr + ' von ' + s.hs : '') + ' · ' + (s.ms ? 'Züge fehlerfrei: ' + s.mc + ' von ' + s.ms : 'Züge noch nicht geübt'));
       b.append(cv, t); b.onclick = () => { this.tab = 1; this.render(c); }; box.append(b); drawTop(cv, caseCube(c), isOll(c)); } } };
 
 // ---------- Rahmen ----------

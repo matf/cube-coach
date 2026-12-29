@@ -19,7 +19,7 @@
     ['pllE', 'ua', 'Ua', 'Hinten ein fertiger Balken. Die vordere Kante gehört nach rechts.', "R U' R U R U R U' R' U' R2", ["M2 U M U2 M' U M2"]],
     ['pllE', 'ub', 'Ub', 'Hinten ein fertiger Balken. Die vordere Kante gehört nach links.', "R2 U R U R' U' R' U' R' U R'", ["M2 U' M U2 M' U' M2"]],
     ['pllE', 'hp', 'H-Perm', 'Kein Balken. Jede Kante gehört auf die gegenüberliegende Seite.', 'M2 U M2 U2 M2 U M2', ["M2 U' M2 U2 M2 U' M2"]],
-    ['pllE', 'zp', 'Z-Perm', 'Kein Balken. Jede Kante gehört auf eine Seite daneben.', "M' U M2 U M2 U M' U2 M2 U'", ["U M' U' M2 U' M2 U' M' U2 M2"]]];
+    ['pllE', 'zp', 'Z-Perm', 'Kein Balken. Die vordere Kante tauscht mit der linken, die hintere mit der rechten.', "M' U M2 U M2 U M' U2 M2 U'", ["U M' U' M2 U' M2 U' M' U2 M2"]]];
   const GROUPS = [['ollE', 'OLL 1: Kanten', 'Gelbes Kreuz'], ['ollC', 'OLL 2: Ecken', 'Oben alles gelb'], ['pllC', 'PLL 1: Ecken', 'Ecken an ihren Platz'], ['pllE', 'PLL 2: Kanten', 'Kanten an ihren Platz']];
   const top = (cs, k) => cs.filter(q => q.p[1] === 1 && C.kind(q.h) === k), upY = q => C.sticker(q, 'U').n[1] === 1, AUF = ['', 'U', "U'", 'U2'];
   const anyAuf = (cs, test) => AUF.some(u => test(u ? C.turn(C.clone(cs), u) : cs));
@@ -28,6 +28,7 @@
     pllC: cs => anyAuf(cs, w => { const d = C.dirs(w); return top(w, 3).every(q => C.pieceOk(q, d)); }), pllE: cs => anyAuf(cs, C.solved) };
   const lower = cs => { const d = C.dirs(cs); return cs.filter(q => q.h[1] <= 0).every(q => C.pieceOk(q, d)); };
   const CASES = RAW.map(([group, id, name, hint, main, alts]) => { const start = C.apply(C.fresh(), C.inv(main)), works = a => { const w = C.apply(C.clone(start), a); return lower(w) && GOAL[group](w); };
-    return { group, id, name, hint, main, setup: C.inv(main).join(' '), alts: alts.filter(works), rejected: alts.filter(a => !works(a)), ok: works(main) && !GOAL[group](start) }; });
+    const holds = AUF.map(u => { const w = C.apply(u ? C.turn(C.clone(start), u) : C.clone(start), main); return { u, ok: lower(w) && GOAL[group](w) }; });
+    return { group, id, name, hint, main, holds, setup: C.inv(main).join(' '), alts: alts.filter(works), rejected: alts.filter(a => !works(a)), ok: works(main) && !GOAL[group](start) }; });
   root.Trainer = { CASES, GROUPS, GOAL, lower };
 })(typeof window !== 'undefined' ? window : globalThis);
