@@ -150,7 +150,7 @@ function renderSteps() { const m = $('method'); m.textContent = '';
   for (const x of METHODS) { const o = document.createElement('button'); o.type = 'button'; o.setAttribute('aria-pressed', x === method()); const cv = document.createElement('canvas'), t = document.createElement('span'), b = document.createElement('b'), sub = document.createElement('span');
     b.textContent = x.name; sub.textContent = x.sub; t.append(b, sub); o.append(cv, t); m.append(o);
     o.onclick = () => { if (S.method === x.id) return; S.method = x.id; S.step = x.steps[0].id; try { localStorage.setItem(LSKEY, x.id); } catch (e) {} renderSteps(); if (!S.own) S.map = demoCube(demoSeed()); rebuild(); };
-    const cs = C.fresh(); if (x.icon) C.apply(cs, x.icon); drawCube(cv, cs, { yaw: x.iconView[0], pitch: x.iconView[1], zoom: 1.28, color: (q, f) => f.k ? HEX[STD[f.k]] : null }); }
+    const cs = C.fresh(); if (x.icon) C.apply(cs, x.icon); drawCube(cv, cs, { yaw: x.iconView[0], pitch: x.iconView[1], zoom: 1.05, color: (q, f) => f.k ? HEX[STD[f.k]] : null }); }
   const box = $('steps'); box.textContent = ''; for (const st of method().steps) { const b = document.createElement('button'); const l = document.createElement('span'); l.className = 'ltr'; l.textContent = st.letter; l.style.background = st.tint; b.append(l, st.name); b.setAttribute('aria-pressed', st.id === S.step);
     b.onclick = () => { S.step = st.id; renderSteps(); if (!S.own) S.map = demoCube(demoSeed()); rebuild(); }; box.append(b); } }
 

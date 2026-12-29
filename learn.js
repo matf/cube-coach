@@ -10,13 +10,13 @@ const saveProg = () => { try { localStorage.setItem(PROGKEY, JSON.stringify(L.pr
 const progOf = id => (L.prog[L.method] ||= {})[id] ||= { at: 0, done: false };
 const lessons = () => LESSONS[L.method] || [], el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const cardsOf = les => les.cards.concat([{ ph: 3, end: 1 }]);
-const mini = (cv, setup, view, lit) => drawCube(cv, C.apply(C.fresh(), setup || ''), { yaw: view[0], pitch: view[1], zoom: 1.28, color: litColor(lit || 'all', new Set()) });
+const mini = (cv, setup, view, lit, zoom) => drawCube(cv, C.apply(C.fresh(), setup || ''), { yaw: view[0], pitch: view[1], zoom: zoom || 1.28, color: litColor(lit || 'all', new Set()) });
 
 function setMode(m, keep) { document.body.dataset.mode = m; if (m !== 'coach') { L.from = null; closeOwn(); } $('backLesson').hidden = !L.from;
   for (const [id, k] of [['navLearn', 'learn'], ['navCoach', 'coach'], ['navTrainer', 'trainer']]) $(id).setAttribute('aria-pressed', m === k);
   if (m === 'home') renderHome(); if (m === 'learn') renderLearn(); if (m === 'coach') { renderSteps(); draw(); loop(); } if (m === 'trainer') TRN.open();
   if (!keep) scrollTo(0, 0); }
-function renderHome() { mini($('homeLearn'), 'F2 R2 B2 L2', [-34, 40]); mini($('homeCoach'), "R U F' L2 D B R' U2 F", [-34, 26]); mini($('homeTrainer'), "R U2 R' U' R U' R'", [-34, 44], 'oll'); }
+function renderHome() { mini($('homeLearn'), 'F2 R2 B2 L2', [-34, 40], null, 1.02); mini($('homeCoach'), "R U F' L2 D B R' U2 F", [-34, 26], null, 1.02); mini($('homeTrainer'), "R U2 R' U' R U' R'", [-34, 44], 'oll', 1.02); }
 
 // ---------- Farben nach Lernziel ----------
 function litColor(lit, focus) { return (q, f) => { if (!f.k) return null; const col = HEX[STD[f.k]], n = C.kind(q.h), h = q.h;
@@ -28,7 +28,7 @@ function litColor(lit, focus) { return (q, f) => { if (!f.k) return null; const 
 function renderLearn() { $('lessonList').hidden = !!L.lesson; $('lesson').hidden = !L.lesson; if (L.lesson) return renderCard();
   LP.stop(); const tabs = $('learnMethods'); tabs.textContent = '';
   for (const x of METHODS) { const o = el('button'), cv = el('canvas'), t = el('span'), has = !!LESSONS[x.id]; o.type = 'button'; o.disabled = !has; o.onclick = () => { L.method = x.id; try { localStorage.setItem(LMKEY, x.id); } catch (e) {} renderLearn(); }; o.setAttribute('aria-pressed', x.id === L.method); t.append(el('b', '', x.name), el('span', '', has ? x.sub : 'Lernweg folgt.')); o.append(cv, t); tabs.append(o);
-    const cs = C.fresh(); if (x.icon) C.apply(cs, x.icon); drawCube(cv, cs, { yaw: x.iconView[0], pitch: x.iconView[1], zoom: 1.28, color: (q, f) => f.k ? HEX[STD[f.k]] : null }); }
+    const cs = C.fresh(); if (x.icon) C.apply(cs, x.icon); drawCube(cv, cs, { yaw: x.iconView[0], pitch: x.iconView[1], zoom: 1.05, color: (q, f) => f.k ? HEX[STD[f.k]] : null }); }
   const box = $('path'); box.textContent = ''; let next = true;
   for (const les of lessons()) { const p = progOf(les.id), b = el('button', 'les' + (p.done ? ' done' : '')), n = el('span', 'ltr', les.nr), t = el('span', 'txt'), total = les.cards.length; n.style.background = les.tint;
     t.append(el('b', '', les.title), el('span', '', les.sub)); const st = el('span', 'state', p.done ? '✓ Geschafft' : p.at > 0 ? 'Karte ' + Math.min(p.at + 1, total) + ' von ' + total : next ? 'Hier gehts weiter' : ''); if (!p.done && next) { b.classList.add('next'); next = false; }
