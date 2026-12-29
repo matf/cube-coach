@@ -26,5 +26,9 @@ test('Lernwege sind vollständig', () => {
   assert.deepEqual(Object.keys(LESSONS), ['anf', 'schnell', 'cfop', 'cfop2']);
   assert.equal(LESSONS.cfop2.length, 7);
   assert.equal(LESSONS.cfop2.slice(2).flatMap(l => l.cards).filter(c => c.quiz).length, 21, 'alle 21 PLL-Fälle haben eine Karte');
-  assert.equal(LESSONS.anf.length, 9); assert.equal(LESSONS.schnell.length, 8); assert.equal(LESSONS.cfop.length, 5);
+  assert.equal(LESSONS.anf.length, 9); assert.equal(LESSONS.schnell.length, 8); assert.equal(LESSONS.cfop.length, 7);
+  // Beginner CFOP: jeder der 16 Fälle der letzten Ebene hat eine Lernkarte und eine Erkennen-Frage, immer mit dem Hauptalgorithmus der Falltabelle
+  const cards = LESSONS.cfop.slice(3).flatMap(l => l.cards);
+  for (const [, , name, , main] of C.LL2) { const shown = cards.filter(c => c.title === name && !c.quiz), asked = cards.filter(c => c.quiz && c.quiz.opts.some(o => o.ok && o.label === name));
+    assert.equal(shown.length, 1, name + ': Lernkarte'); assert.equal(shown[0].sol[0][1], main, name); assert.equal(asked.length, 1, name + ': Erkennen-Frage'); assert.equal(asked[0].sol[0][1], main, name); }
 });

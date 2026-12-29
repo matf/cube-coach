@@ -191,11 +191,28 @@
   const AUF = ['', 'U', 'U2', "U'"];
   const topPieces = cs => { const U = letterAt(cs, [0, 1, 0]); return cs.filter(c => kind(c.h) > 1 && sticker(c, U)); };
   const oriented = (cs, k) => { const U = letterAt(cs, [0, 1, 0]); return topPieces(cs).filter(c => kind(c.h) === k).every(c => same(sticker(c, U).n, [0, 1, 0])); };
-  const OLL_EDGES = [['Linie', "F R U R' U' F'"], ['Winkel', "F U R U' R' F'"], ['Punkt', "F R U R' U' F' U2 F U R U' R' F'"]];
-  const OLL_CORNERS = [['Sune', "R U R' U R U2 R'"], ['Antisune', "R U2 R' U' R U' R'"], ['Scheinwerfer', "R2 D R' U2 R D' R' U2 R'"], ['T', "r U R' U' r' F R F'"], ['Diagonal', "F R' F' r U R U' r'"], ['Pi', "R U2 R2 U' R2 U' R2 U2 R"], ['H', "R U R' U R U' R' U R U2 R'"]];
-  const PLL_CORNERS = [['T-Perm', "R U R' U' R' F R2 U' R' U' R U R' F'"], ['Y-Perm', "F R U' R' U' R U R' F' R U R' U' R' F R F'"]];
-  const PLL_EDGES = [['Ua', "R U' R U R U R U' R' U' R2"], ['Ub', "R2 U R U R' U' R' U' R' U R'"], ['H', "M2 U M2 U2 M2 U M2"], ['Z', "M' U M2 U M2 U M' U2 M2 U'"]];
-  function pick(cs, table, test) { for (const [name, alg] of table) for (const u of AUF) { const w = apply(clone(cs), (u + ' ' + alg).trim()); if (test(w)) return { name, pre: u, alg: seq(alg) }; } return null; }
+  // Die 16 Fälle von 2-Look OLL und PLL: Gruppe, Kennung, Name, Merkhilfe (so erkennst und hältst du ihn), Hauptalgorithmus, Alternativen.
+  // Lernen, Üben und Trainer nutzen alle diese eine Tabelle.
+  const LL2 = [
+    ['ollE', 'line', 'Linie', 'Zwei gelbe Kanten liegen sich gegenüber. Halte die Linie waagrecht.', "F R U R' U' F'", []],
+    ['ollE', 'angle', 'Winkel', 'Zwei gelbe Kanten nebeneinander. Halte den Winkel hinten links.', "F U R U' R' F'", ["U2 f R U R' U' f'"]],
+    ['ollE', 'dot', 'Punkt', 'Keine Kante zeigt Gelb nach oben. Die Haltung ist egal.', "R U' R2 D' r U r' D R2 U R'", ["U F R U R' U' F' f R U R' U' f'", "F R U R' U' F' f R U R' U' f'"]],
+    ['ollC', 'sune', 'Sune', 'Eine gelbe Ecke, vorn links. Vorn rechts zeigt Gelb zu dir.', "R U R' U R U2 R'", ["y' R' U2 R U R' U R"]],
+    ['ollC', 'antisune', 'Antisune', 'Eine gelbe Ecke, hinten links. Vorn links zeigt Gelb zu dir.', "R' U' R U' R' U2 R", ["y R U2 R' U' R U' R'"]],
+    ['ollC', 'h', 'H', 'Keine gelbe Ecke. Gelb zeigt zweimal nach links und zweimal nach rechts.', "R U R' U R U' R' U R U2 R'", ["y R U2 R' U' R U R' U' R U' R'"]],
+    ['ollC', 'pi', 'Pi', 'Keine gelbe Ecke. Links zeigt Gelb zweimal zur Seite, rechts nach vorn und nach hinten.', "R U2 R2 U' R2 U' R2 U2 R", ["R' U2 R2 U R2 U R2 U2 R'"]],
+    ['ollC', 'u', 'U (Scheinwerfer)', 'Zwei gelbe Ecken vorn. Hinten zeigt Gelb zweimal nach hinten.', "R2 D' R U2 R' D R U2 R", ["U2 R2 D R' U2 R D' R' U2 R'"]],
+    ['ollC', 't', 'T', 'Zwei gelbe Ecken rechts. Links zeigt Gelb nach vorn und nach hinten.', "r U R' U' r' F R F'", []],
+    ['ollC', 'l', 'L (Diagonal)', 'Zwei gelbe Ecken diagonal: hinten links und vorn rechts.', "F R' F' r U R U' r'", ["R U2 R D R' U2 R D' R2"]],
+    ['pllC', 'adj', 'Ecken nebeneinander', 'Eine Seite hat Scheinwerfer: zwei gleiche Ecken. Halte sie links.', "R U R' U' R' F R2 U' R' U' R U R' F'", ["R U R' U' R' F R2 U' R' U F' L' U L U2"]],
+    ['pllC', 'diag', 'Ecken diagonal', 'Keine Seite hat Scheinwerfer.', "F R U' R' U' R U R' F' R U R' U' R' F R F'", ["F R' F R2 U' R' U' R U R' F' R U R' U' F'"]],
+    ['pllE', 'ua', 'Ua', 'Hinten ein fertiger Balken. Die vordere Kante gehört nach rechts.', "R U' R U R U R U' R' U' R2", ["M2 U M U2 M' U M2"]],
+    ['pllE', 'ub', 'Ub', 'Hinten ein fertiger Balken. Die vordere Kante gehört nach links.', "R2 U R U R' U' R' U' R' U R'", ["M2 U' M U2 M' U' M2"]],
+    ['pllE', 'hp', 'H-Perm', 'Kein Balken. Jede Kante gehört auf die gegenüberliegende Seite.', 'M2 U M2 U2 M2 U M2', ["M2 U' M2 U2 M2 U' M2"]],
+    ['pllE', 'zp', 'Z-Perm', 'Kein Balken. Die vordere Kante tauscht mit der linken, die hintere mit der rechten.', "M' U M2 U M2 U M' U2 M2 U'", ["U M' U' M2 U' M2 U' M' U2 M2"]]];
+  const llGroup = g => LL2.filter(c => c[0] === g).map(c => [c[2], c[4], c[3]]);
+  const OLL_EDGES = llGroup('ollE'), OLL_CORNERS = llGroup('ollC'), PLL_CORNERS = llGroup('pllC'), PLL_EDGES = llGroup('pllE');
+  function pick(cs, table, test) { for (const [name, alg, hint] of table) for (const u of AUF) { const w = apply(clone(cs), (u + ' ' + alg).trim()); if (test(w)) return { name, hint, pre: u, alg: seq(alg) }; } return null; }
   const upToAuf = (cs, test) => AUF.some(u => test(u ? turn(clone(cs), u) : cs));
   const cornersOk = cs => { const d = dirs(cs); return cs.filter(c => kind(c.h) === 3).every(c => pieceOk(c, d)); };
 
@@ -227,16 +244,16 @@
     const top = topPieces(cs).map(c => c.id);
     if (step === 'oll') { if (oriented(cs, 2) && oriented(cs, 3)) return { segments: [], note: 'Oben ist schon alles ' + cn(U) + '. Weiter mit PLL.', end: cs };
       if (!oriented(cs, 2)) { const r = pick(cs, OLL_EDGES, w => oriented(w, 2)); if (!r) return { error: 'Diesen Fall erkenne ich nicht. Versuch es mit einem neuen Würfel.' };
-        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 1: ' + r.name, 'Gelbes Kreuz, Fall ' + r.name + '. ' + (r.pre ? 'Zuerst oben drehen (' + r.pre + '), damit der Fall richtig liegt. ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '. Danach zeigen alle vier Kanten oben ' + cn(U) + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 2))); apply(cs, moves); }
+        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 1: ' + r.name, 'Gelbes Kreuz, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '. Danach zeigen alle vier Kanten oben ' + cn(U) + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 2))); apply(cs, moves); }
       if (!oriented(cs, 3)) { const r = pick(cs, OLL_CORNERS, w => oriented(w, 3) && oriented(w, 2)); if (!r) return { error: 'Diesen Eckenfall erkenne ich nicht. Versuch es mit einem neuen Würfel.' };
-        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 2: ' + r.name, 'Ecken drehen, Fall ' + r.name + '. ' + (r.pre ? 'Zuerst oben drehen (' + r.pre + '), damit der Fall richtig liegt. ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '. Danach ist die ganze obere Seite ' + cn(U) + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 3))); apply(cs, moves); }
+        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 2: ' + r.name, 'Ecken drehen, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '. Danach ist die ganze obere Seite ' + cn(U) + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 3))); apply(cs, moves); }
       return { segments: out, end: cs }; }
     if (!(oriented(cs, 2) && oriented(cs, 3))) return { error: 'Oben ist noch nicht alles ' + cn(U) + '. Wähle zuerst den Schritt OLL.' };
     if (step === 'pll') {
       if (!upToAuf(cs, cornersOk)) { const r = pick(cs, PLL_CORNERS, w => upToAuf(w, cornersOk)); if (!r) return { error: 'Diesen Eckenfall erkenne ich nicht. Versuch es mit einem neuen Würfel.' };
-        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 1: ' + r.name, 'Ecken an ihren Platz, ' + r.name + '. ' + (r.pre ? 'Zuerst oben drehen (' + r.pre + '). ' : '') + (r.name === 'T-Perm' ? 'Die Scheinwerfer (zwei gleiche Ecken auf einer Seite) liegen dann links. ' : 'Es gibt keine Scheinwerfer, deshalb werden zwei Ecken diagonal getauscht. ') + 'Algorithmus: ' + r.alg.join(' ') + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 3))); apply(cs, moves); }
+        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 1: ' + r.name, 'Ecken an ihren Platz, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 3))); apply(cs, moves); }
       if (!upToAuf(cs, solved)) { const r = pick(cs, PLL_EDGES, w => upToAuf(w, solved)); if (!r) return { error: 'Diesen Kantenfall erkenne ich nicht. Versuch es mit einem neuen Würfel.' };
-        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 2: ' + r.name, 'Kanten an ihren Platz, ' + r.name + '. ' + (r.pre ? 'Zuerst oben drehen (' + r.pre + ')' + (r.name[0] === 'U' ? ', damit die fertige Seite hinten liegt. ' : '. ') : '') + (r.name === 'Ua' ? 'Drei Kanten wandern gegen den Uhrzeigersinn. ' : r.name === 'Ub' ? 'Drei Kanten wandern im Uhrzeigersinn. ' : r.name === 'H' ? 'Gegenüberliegende Kanten tauschen die Plätze. ' : 'Benachbarte Kanten tauschen paarweise die Plätze. ') + 'Algorithmus: ' + r.alg.join(' ') + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 2))); apply(cs, moves); }
+        const moves = (r.pre ? [r.pre] : []).concat(r.alg); out.push(seg('Blick 2: ' + r.name, 'Kanten an ihren Platz, Fall ' + r.name + '. ' + r.hint + ' ' + (r.pre ? 'Dafür zuerst oben drehen (' + r.pre + '). ' : '') + 'Algorithmus: ' + r.alg.join(' ') + '.', moves, top.filter(id => kind(id.split(',').map(Number)) === 2))); apply(cs, moves); }
       if (!solved(cs)) { const u = AUF.find(u => u && solved(turn(clone(cs), u))); if (!u) return { error: 'Nach den Algorithmen ist der Würfel nicht gelöst. Versuch es mit einem neuen Würfel.' }; out.push(seg('Ausrichten', 'Die obere Ebene mit ' + u + ' an ihren Platz drehen. Damit ist der Würfel gelöst.', [u], top)); apply(cs, [u]); }
       return { segments: out, end: cs }; }
     return { error: 'Unbekannter Schritt.' }; }
@@ -371,8 +388,8 @@
   const PLL = [
     ['Ua-Perm', "R U' R U R U R U' R' U' R2", 'Hinten ist ein fertiger Balken, die Ecken stimmen. Die vordere Kante gehört nach rechts.'],
     ['Ub-Perm', "R2 U R U R' U' R' U' R' U R'", 'Hinten ist ein fertiger Balken, die Ecken stimmen. Die vordere Kante gehört nach links.'],
-    ['H-Perm', "M2 U' M2 U2 M2 U' M2", 'Auf allen vier Seiten Scheinwerfer. Jede Kante gehört auf die gegenüberliegende Seite.'],
-    ['Z-Perm', "M' U' M2 U' M2 U' M' U2 M2 U", 'Auf allen vier Seiten Scheinwerfer. Die Kanten vorn und rechts gehören vertauscht, ebenso hinten und links.'],
+    ['H-Perm', 'M2 U M2 U2 M2 U M2', 'Auf allen vier Seiten Scheinwerfer. Jede Kante gehört auf die gegenüberliegende Seite.'],
+    ['Z-Perm', "M' U M2 U M2 U M' U2 M2 U'", 'Auf allen vier Seiten Scheinwerfer. Die Kanten vorn und links gehören vertauscht, ebenso hinten und rechts.'],
     ['Aa-Perm', "x R' U R' D2 R U' R' D2 R2 x'", 'Alle Kanten stimmen. Scheinwerfer hinten, vorn links ein Winkel aus zwei Zweierblöcken.'],
     ['Ab-Perm', "x R2 D2 R U R' D2 R U' R x'", 'Alle Kanten stimmen. Scheinwerfer rechts, vorn links ein Winkel aus zwei Zweierblöcken.'],
     ['E-Perm', "x' R U' R' D R U R' D' R U R' D R U' R' D' x", 'Alle Kanten stimmen, aber keine Seite hat Scheinwerfer oder einen Zweierblock.'],
@@ -406,5 +423,5 @@
 
   root.Cube = { fresh, clone, turn, apply, inv, invMove, seq, parse, ra, rq, dirs, solved, kind, key, VEC, LET, sticker, pieceOk,
     skey, VIEW, scanToStickersAuto, stickersToCube, cubeToStickers, parity,
-    solveCross, solveNextPair, trace, ALL18, solveMethod, inPlace, PLL, solveStep, crossOk, f2lOk, COLOR };
+    solveCross, solveNextPair, trace, ALL18, solveMethod, inPlace, PLL, LL2, solveStep, crossOk, f2lOk, COLOR };
 })(typeof window !== 'undefined' ? window : globalThis);
