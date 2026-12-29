@@ -17,8 +17,15 @@ page with no build step, no dependencies and no server. The interface is in Germ
 - **Üben** (practice): pick a method and a step and get a random cube at that step, solved move
   by move. The current move plays in a loop, with an arrow on the face that turns, until you tap
   *Weiter*.
-- **Trainer**: a drill for the 16 cases of 2-look OLL and 2-look PLL. First name the case from a
-  top-down picture in a random orientation, then enter its moves from memory; weak cases come up more often.
+- **Trainer**: learn and drill the 16 cases of 2-look OLL and 2-look PLL, on screen or on your own cube.
+  - *Geführt lernen*: a path that introduces one algorithm at a time in five stages (understand,
+    turn along, recall with blocks hidden one by one, align, mix), a daily session of ten tasks
+    with spaced repetition, and three exams (OLL, PLL, whole last layer).
+  - *Freies Training*: any mix of groups and single cases. Name the case, align it with U turns,
+    then enter the moves or turn them on your own cube from a shown setup.
+  - *Alle Fälle*: the reference list, with a direct start per case and a choice of algorithm
+    variant for four cases.
+  - Progress is kept per skill (recognise, hold, execute) and per variant and input mode.
 - **Eigener Würfel** (your own cube, in practice mode): take two photos of the cube over a corner,
   so that together they show all six sides. Drag seven points onto the cube's corners, check the
   colours the page read, tap a circle to correct one, and get the solution for your cube.
@@ -36,7 +43,9 @@ anywhere; a content security policy forbids it.
 | `lessons.js` | The lessons as data: cube state, moves, question and answers per card |
 | `scan.js` | Reading colours from two photos: geometry, colour samples, assignment to six colours (no DOM) |
 | `app.js` | Drawing the cube, the methods and the practice mode |
-| `cases.js`, `trainer.js` | The 2-look cases with their algorithms, and the trainer |
+| `cases.js` | The 16 two-look cases: start state, goal checks, valid orientations (no DOM) |
+| `coachlogic.js` | Trainer logic without DOM: variants, task generation, exams, progress per skill, session planning, learning path. Thresholds, weights and intervals sit in `CFG` at the top |
+| `trainer.js` | Trainer interface on top of `coachlogic.js` |
 | `photo.js` | Camera, the seven corner points and the colour check |
 | `learn.js` | Start screen, lesson list and lesson cards |
 | `fonts/` | Fira Sans and DM Mono (SIL Open Font License, see the licence files there) |
@@ -55,6 +64,29 @@ really finish the step the card is about. They also read cubes back from noisy c
 How the photos are read: the two photos show opposite corners. The six centres tell how the two
 views fit together (standard colour scheme). The 48 other stickers are sorted into the six
 colours so that each colour occurs nine times, by closeness to the centres' colours.
+
+### Trainer: what is tested where
+
+`test/coach.test.mjs` names the requirement (WC-01 to WC-12) each test covers. Random choices use
+`Coach.rngFrom(seed)` (seed `20261229` in the tests) and the clock is passed in as a number, so a
+failure can be reproduced.
+
+| Requirement | Automated (`node --test`) | By hand in the browser |
+| --- | --- | --- |
+| WC-01 selection, direct start | selection of groups and single cases, empty selection | Pick Sune and Antisune, reload, start. Answer a diagonal-corner question wrongly, tap *Diesen Fall üben*: the Y-perm must be asked |
+| WC-02 own cube | setup and solution round trip for all 20 variants | *Mein Würfel*: setup, *Bereit*, *Lösung zeigen* disables the two best ratings |
+| WC-03 playback | | Play, pause, single step, repeat block and whole sequence, three speeds, reduced motion |
+| WC-04, WC-05 path and stages | start, skipping without invented successes, five stages, hiding blocks, resume after reload | Learn Sune from a known cross on your own cube |
+| WC-06 recognise, hold, execute | four U positions per variant, several valid answers, hold explanation | Hold question with U, U', U2 and *So starten*; reduced keypad |
+| WC-07 progress | status per skill, two calendar days, history limit, migration, locked storage | Reset asks for confirmation |
+| WC-08 planning | intervals 1, 3, 7, 14 days, same-day repeats, due first, weights, requeue after two and five tasks, carry-over | One daily session to the end |
+| WC-09 confusions | three in ten, both directions, new offer only after a new error | Mix up Ua and Ub, compare, reload |
+| WC-10 realistic tasks | every step and case, verified setups, fallback when generation fails | |
+| WC-11 exams | skipped steps, AUF, first failing step, other algorithms accepted | Whole last layer with a skipped step and a final U turn |
+| WC-12 variants | blocks equal the sequence, own start orientation, case identity | Switch Ua to *Nur R und U* in *Alle Fälle* and practise it |
+
+Check by hand at desktop width and at 360 CSS pixels: no horizontal scrolling, touch, keyboard
+with a visible focus ring.
 
 ## License
 

@@ -12,7 +12,7 @@ const lessons = () => LESSONS[L.method] || [], el = (tag, cls, text) => { const 
 const cardsOf = les => les.cards.concat([{ ph: 3, end: 1 }]);
 const mini = (cv, setup, view, lit, zoom) => drawCube(cv, C.apply(C.fresh(), setup || ''), { yaw: view[0], pitch: view[1], zoom: zoom || 1.28, color: litColor(lit || 'all', new Set()) });
 
-function setMode(m, keep) { document.body.dataset.mode = m; if (m !== 'coach') { L.from = null; closeOwn(); } $('backLesson').hidden = !L.from;
+function setMode(m, keep) { if (document.body.dataset.mode === 'trainer' && m !== 'trainer') TRN.leave(); document.body.dataset.mode = m; if (m !== 'coach') { L.from = null; closeOwn(); } $('backLesson').hidden = !L.from;
   for (const [id, k] of [['navLearn', 'learn'], ['navCoach', 'coach'], ['navTrainer', 'trainer']]) $(id).setAttribute('aria-pressed', m === k);
   if (m === 'home') renderHome(); if (m === 'learn') renderLearn(); if (m === 'coach') { renderSteps(); draw(); loop(); } if (m === 'trainer') TRN.open();
   if (!keep) scrollTo(0, 0); }
@@ -72,7 +72,7 @@ function renderCard() { const les = lessons().find(l => l.id === L.lesson), card
   const dots = $('dots'); dots.textContent = ''; cards.forEach((c, i) => dots.append(el('i', i === L.card ? 'cur' : i < L.card ? 'done' : '')));
   const end = !!card.end; $('lview').hidden = end; $('lchips').hidden = end; $('lquiz').hidden = !card.quiz; $('lend').hidden = !end; $('lkick').textContent = end ? 'Praxis' : card.kick || ''; $('lprev').disabled = L.card === 0;
   if (end) { LP.stop(); $('lparts').hidden = $('lmemo').hidden = true; const i = lessons().indexOf(les), nxt = lessons()[i + 1]; $('lhead').textContent = les.coach ? 'Jetzt am Würfel' : les.title + ' geschafft'; $('ltext').textContent = les.coach ? 'Nimm deinen Würfel und mach diesen Schritt selbst. Zum Mitdrehen zeigt dir die App einen Zufallswürfel und löst diesen Schritt Zug für Zug.' : 'Das war die Vorbereitung. Jetzt geht es mit dem ersten Schritt los.';
-    $('toDemo').hidden = !les.coach; $('toDemo').onclick = () => openCoach(les);
+    $('toDemo').hidden = !les.coach; $('toDemo').onclick = () => openCoach(les); { const g = L.method === 'cfop' && { oll1: 'ollE', oll2: 'ollC', pll1: 'pllC', pll2: 'pllE' }[les.id]; $('toTrainer').hidden = !g; $('toTrainer').onclick = () => { setMode('trainer'); TRN.openFree(Trainer.CASES.filter(c => c.group === g).map(c => c.id)); }; }
     $('lnext').textContent = nxt ? 'Nächste Lektion ▶' : 'Zur Übersicht'; $('lnext').disabled = false; $('lnext').onclick = () => nxt ? openLesson(nxt.id, 0) : closeLesson(); $('lskip').hidden = true; return; }
   $('lhead').textContent = card.title; L.answered = !card.quiz; LP.play = !card.quiz; LP.load(card);
   const chips = $('lchips'); chips.textContent = ''; for (const u of LP.units) chips.append(el('span', u.label ? 'grp' : isPlain() ? '' : 'mono', u.label || mvLabel(LP.moves[u.i]))); chips.hidden = !!card.quiz || !LP.units.length;

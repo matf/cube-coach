@@ -48,7 +48,7 @@
         <p class="kick" id="lkick"></p><h3 id="lhead"></h3><p id="ltext" class="ltext"></p><div id="lparts" hidden></div><p id="lmemo" class="memo" hidden></p>
         <div class="lchips" id="lchips"></div>
         <div id="lquiz"><div class="opts" id="lopts"></div><p class="msg" id="lfb" hidden></p></div>
-        <div id="lend" class="row" hidden><button class="btn main" id="toDemo">Am Beispielwürfel üben</button></div>
+        <div id="lend" class="row" hidden><button class="btn main" id="toDemo">Am Beispielwürfel üben</button><button class="btn" id="toTrainer" hidden>Diese Fälle im Trainer üben</button></div>
         <div class="ctrl lctrl"><button class="btn" id="lprev">◀ Zurück</button><button class="btn main big" id="lnext">Weiter ▶</button></div>
         <button class="link" id="lskip" hidden>Lösung zeigen</button>
       </div>
@@ -58,31 +58,14 @@
 <section id="trainer" class="mode">
   <div class="card trn">
     <div class="ltop"><h2>Trainer: 2-Look OLL und PLL</h2></div>
-    <div class="phases" id="trTabs" role="group" aria-label="Übung"><button id="trTab0" aria-pressed="true">1 Erkennen</button><button id="trTab1" aria-pressed="false">2 Züge</button><button id="trTab2" aria-pressed="false">Alle Fälle</button></div>
-    <div class="trgroups" id="trGroups" role="group" aria-label="Welche Fälle"></div>
-    <div id="trRec" class="trgrid">
-      <div class="trfig"><canvas id="trSchema"></canvas><canvas id="trCube3" hidden></canvas><p class="muted" id="trSpinTip" hidden>Zieh am Würfel, um ihn zu drehen.</p><button class="btn small" id="trView">Als Würfel zeigen</button></div>
-      <div class="lside">
-        <p class="kick" id="trRecKick"></p><h3>Welcher Fall ist das?</h3>
-        <div class="opts tropts" id="trOpts"></div>
-        <p class="msg" id="trRecMsg" hidden></p>
-        <div id="trHold" hidden><h3>Wie hältst du ihn, bevor du loslegst?</h3><div class="trhold" id="trHoldOpts"></div><p class="msg" id="trHoldMsg" hidden></p></div>
-        <div class="row"><button class="btn main big" id="trRecNext" hidden>Weiter ▶</button></div>
-        <p class="muted" id="trRecStat"></p>
-      </div>
+    <div class="phases" id="trTabs" role="group" aria-label="Bereich"><button id="trTab0" aria-pressed="true">Geführt lernen</button><button id="trTab1" aria-pressed="false">Freies Training</button><button id="trTab2" aria-pressed="false">Alle Fälle</button></div>
+    <p class="msg bad" id="trLocked" hidden>Dein Browser lässt das Speichern nicht zu. Du kannst trotzdem üben, der Fortschritt gilt aber nur, bis du die Seite schliesst.</p>
+    <div id="trHome" class="trhome"></div>
+    <div id="trTask" class="trgrid" hidden>
+      <div class="trfig"><canvas id="trSchema"></canvas><div class="view trview" id="trCubeBox" hidden><canvas id="trCube"></canvas></div>
+        <div class="row"><button class="btn small" id="trView">Als Würfel zeigen</button><button class="btn small" id="trViewReset" hidden>Ansicht zurücksetzen</button></div></div>
+      <div class="lside" id="trPanel"></div>
     </div>
-    <div id="trMov" class="trgrid" hidden>
-      <div class="trfig"><div class="view trview"><canvas id="trCube"></canvas></div><canvas id="trSchema2"></canvas></div>
-      <div class="lside">
-        <p class="kick" id="trMovKick"></p><h3 id="trMovName"></h3><p class="ltext" id="trMovHint"></p>
-        <div class="trline" id="trLine" aria-live="polite"></div><p id="trMemo" class="memo" hidden></p>
-        <div class="keys" id="trKeys" role="group" aria-label="Züge eingeben"></div>
-        <p class="msg" id="trMovMsg" hidden></p>
-        <div class="row"><button class="btn" id="trHint">Tipp: nächster Block</button><button class="btn" id="trShow">Algorithmus zeigen</button><button class="btn" id="trReset">Von vorn</button><button class="btn main" id="trMovNext">Nächster Fall ▶</button></div>
-        <p class="muted" id="trMovStat"></p>
-      </div>
-    </div>
-    <div id="trAll" hidden><div class="trlist" id="trList"></div><div class="row"><button class="btn small" id="trClear">Statistik zurücksetzen</button></div></div>
   </div>
 </section>
 <div id="coach" class="mode">
@@ -132,6 +115,7 @@
 <script src="app.js"></script>
 <script src="photo.js"></script>
 <script src="cases.js"></script>
+<script src="coachlogic.js"></script>
 <script src="trainer.js"></script>
 <script src="learn.js"></script>
 </body>

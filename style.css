@@ -166,3 +166,30 @@ footer { font-size:13px; color:var(--soft); text-align:center; margin-top:8px } 
 .part.super { background:#f6d21c66; border-color:#c9a800 } .part.sledge { background:#f5821f44; border-color:#c8600a } .part.rechte { background:#1fa85a33; border-color:#0f8a47 }
 .memo { margin:2px 0 6px; font-size:15px; color:#1b4a8a; font-weight:500 } .memo::before { content:'Merke: '; font-weight:700 }
 .tritem .parts { margin:3px 0 } .tritem .part { padding:4px 6px } .tritem .part code { font-size:14px; min-width:16px } .tritem .part small { font-size:11px } .tritem .memo { font-size:12.5px; margin:2px 0 0 }
+/* Trainer: Geführt lernen, Freies Training, Prüfungen */
+.trhome { display:flex; flex-direction:column; gap:10px } .trhome h3 { margin:8px 0 0 } .trhome .ltext, .trhome p { margin:0 }
+.badge { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; border:2px solid #10243a44; background:#fff; margin-left:8px; white-space:nowrap }
+.badge.sicher { background:#bfe9cf; border-color:#0f8a47 } .badge.unsicher { background:#fde3e3; border-color:var(--bad) } .badge.arbeit { background:#fff2b8; border-color:#c9a800 } .badge.neu { background:#eef3f7 }
+.today { border:2px solid var(--line); border-radius:14px; padding:10px 14px; display:flex; flex-direction:column; gap:4px; background:#fff8 }
+.psec { border:2px solid var(--line); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:6px } .psec.cur { border-color:var(--ink); background:#fff }
+.phead { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap } .pcases { display:flex; flex-wrap:wrap; gap:6px }
+.pcase { border:2px solid var(--ink); background:var(--paper); border-radius:10px; padding:6px 10px; cursor:pointer; font-weight:600; display:inline-flex; align-items:center; flex-wrap:wrap; gap:2px } .pcase:hover { background:#fff }
+.trgroups.cases button { font-size:13px; padding:5px 11px } .trgroups button[disabled] { opacity:.85; cursor:default }
+.modesel button[aria-pressed="true"], .speeds button[aria-pressed="true"] { background:var(--ink); color:#fff }
+.check { display:flex; gap:8px; align-items:flex-start; font-size:15px } .check input { width:20px; height:20px; margin-top:2px; flex:none }
+.prep { font:500 20px/1.5 var(--mono); background:#fff; border:2px solid var(--ink); border-radius:12px; padding:10px 12px; margin:0; overflow-wrap:anywhere }
+.clock { font:500 26px/1 var(--mono); margin:0 } .entered { font:500 17px/1.5 var(--mono); margin:0; min-height:26px; overflow-wrap:anywhere }
+.rate .btn { flex:1 1 40% } .turns .key { font:500 19px/1 var(--mono); min-width:64px }
+.player { display:flex; flex-direction:column; gap:8px } .player:empty { display:none } .plnow { margin:0; font-weight:600 }
+.part.cur { border-color:var(--ink); background:#fff } .part code.cur { background:var(--ink); color:#fff; border-radius:5px; padding:2px 3px }
+.legend { font-size:14px; color:var(--soft) } .legend summary { cursor:pointer; font-weight:600; color:var(--ink) } .legend p { margin:6px 0 0 }
+.memo.lead::before { content:'Leitfrage: ' }
+.cmp { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px } .cmpitem { display:flex; flex-direction:column; gap:6px; align-items:center; text-align:center } .cmpitem canvas { width:100%; max-width:240px; aspect-ratio:1; border-radius:14px } .cmpitem p { font-size:14px; color:var(--soft) }
+.keys { grid-template-columns:repeat(var(--n, 8), minmax(0, 1fr)); max-width:calc(var(--n, 8) * 54px) }
+.tritem { cursor:default; align-items:flex-start } .tritem:hover { background:none; border-color:var(--line) } .tritem > span { display:flex; flex-direction:column; gap:4px; align-items:flex-start } .tritem b { display:inline } .tritem .badge { margin-left:0 }
+.varsel { font-size:13px; font-weight:600 } .varsel select { font:inherit; padding:3px 6px; border-radius:8px; border:2px solid var(--ink); background:#fff; max-width:100% }
+#trCube { touch-action:none; cursor:grab } #trSchema { max-width:380px }
+.trn button:focus-visible, .trn select:focus-visible, .trn summary:focus-visible, .trn input:focus-visible { outline:3px solid #1b4a8a; outline-offset:2px }
+.trn .row { flex-wrap:wrap } .trn .msg { margin:0 }
+@media (max-width:880px) { .cmp { gap:8px } .keys button { padding:12px 0 } .rate .btn { flex:1 1 100% } }
+.pcase, .badge, .trgroups button, .tropts .opt { font-family:var(--sans) } .badge { font-size:12px }
